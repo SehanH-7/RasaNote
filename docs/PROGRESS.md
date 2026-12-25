@@ -2,9 +2,9 @@
 
 | Phase | Status |
 |---|---|
-| 1. Foundation | Complete, waiting for review |
-| 2. Authentication and session | Next |
-| 3. Recipe API, home, search and details | Not started |
+| 1. Foundation | Complete, merged into `develop` |
+| 2. Authentication and session | Complete, waiting for review |
+| 3. Recipe API, home, search and details | Next |
 | 4. Persistent favourites | Not started |
 | 5. Personal notes, photos and permissions | Not started |
 | 6. Tests, lint, documentation and final review | Not started |
@@ -38,6 +38,52 @@
 - Tab labels were cut off at phone width, so the tab bar is now taller.
 - Screen readers announced the Details back button as "(tabs), back". It now says "RasaNote, back".
 
+## Phase 2: Authentication and session (25 December 2026)
+
+### Completed
+- Login and registration forms with validation, loading states and clear error messages.
+- DummyJSON login. The route guards then open Home automatically.
+- Simulated registration, explained on both the Register and Login screens.
+- Session saved in SecureStore on Android and iOS, and in memory only on web.
+- Session restore at launch. An expired access token is refreshed, and being offline does not log
+  the user out.
+- Route guards: signed-out users always go to Login, and signed-in users cannot open the auth screens.
+- The user's first name in the Home and Favourites headers, plus a Profile screen with logout.
+
+### Check results
+
+| Check | Result |
+|---|---|
+| TypeScript | Passed |
+| ESLint | Passed |
+| Jest | 35 tests passed in 6 files |
+| `expo-doctor` | 20 of 20 checks passed |
+| Browser (Edge, real DummyJSON) | Login, errors, offline, registration, guards, back button and logout worked |
+| Android JavaScript bundle | Built, and contains the SecureStore version. Not run on a device |
+
+SecureStore and session restore are only covered by tests that use mocks, not by a real device.
+
+### What we learned about DummyJSON
+- `/users/add` replies with success, but logging in with that account fails.
+- Some replies contain the password in plain text. The app keeps only the user's ID, username, name
+  and email, and does not send the registration password at all.
+- Login also sends the tokens as cookies, which a phone would save outside SecureStore. Requests use
+  `credentials: 'omit'` to prevent this, and a test checks it.
+- Access tokens last 60 minutes and refresh tokens last 30 days.
+
+### Problems fixed
+- Expo Router warned about a start screen that was behind a guard, so that setting was removed.
+- The loading state of `Button` was not announced to screen readers on web.
+- An old login error was still visible after registering.
+
+### Android checks still to do
+1. Log in, fully close the app and reopen it. Home should open without logging in.
+2. Log out, fully close the app and reopen it. Login should open.
+3. Log in, turn on airplane mode and reopen the app. You should still be signed in.
+4. Log in, wait more than 60 minutes and reopen the app. You should still be signed in.
+5. Check that the keyboard does not cover the lower fields on Register.
+6. Check that the Android back button on Home does not return to Login.
+
 ### Open issues
 - **Deadline:** the brief says 13 December 2026. Confirm whether an extension applies.
 - **Android:** nothing has been tested on a phone or emulator yet.
@@ -49,13 +95,11 @@
   on Android.
 
 ### Temporary items to remove
-- "Open sample recipe" and "Go to login" on Home, and "Go to Home" on Login.
-- The app area is not protected yet. Anyone can open Home until Phase 2.
+- "Open sample recipe" on Home.
 
-## Next: Phase 2, authentication and session
-- Login and registration forms with validation, loading and error states.
-- DummyJSON login, plus simulated registration that is clearly explained on screen.
-- Token in SecureStore on Android and iOS, and in memory only on web.
-- Session restore, route protection, the user's name in the header, and logout.
-- Packages that need approval: `expo-secure-store`, `react-hook-form`, `zod` and
-  `@hookform/resolvers`.
+## Next: Phase 3, recipe API, home, search and details
+- Recipe cards on Home with an image, title and description.
+- Category browsing and search using TheMealDB.
+- Details loaded by recipe ID, with ingredients, measurements and instructions.
+- Loading, empty and error states with retry.
+- The favourite button on cards and Details comes in Phase 4.

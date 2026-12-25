@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
+import { ProfileButton } from '@/features/auth/components/ProfileButton';
 import { colors } from '@/theme';
 
 // The default bar (49) is too short for the icon and label, which cuts the label off.
@@ -15,6 +16,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.primary,
+        headerRight: () => <ProfileButton />,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 12, lineHeight: 16 },
