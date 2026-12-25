@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { colors, MAX_CONTENT_WIDTH, spacing } from '@/theme';
@@ -7,21 +7,30 @@ import { colors, MAX_CONTENT_WIDTH, spacing } from '@/theme';
 type ScreenProps = PropsWithChildren<{
   /** Sides that need space for a notch or system bar. Headers and tab bars add their own. */
   edges?: Edge[];
+  /** Keeps inputs visible above the keyboard. For form screens without a header. */
+  avoidKeyboard?: boolean;
 }>;
 
 /** Scrollable page with the app background, padding and a readable maximum width. */
-export function Screen({ children, edges = ['left', 'right'] }: ScreenProps) {
+export function Screen({
+  children,
+  edges = ['left', 'right'],
+  avoidKeyboard = false,
+}: ScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={edges}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
+      <KeyboardAvoidingView behavior="padding" enabled={avoidKeyboard} style={styles.fill}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
+  fill: { flex: 1 },
   content: {
     flexGrow: 1,
     width: '100%',

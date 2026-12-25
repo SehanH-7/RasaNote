@@ -19,6 +19,7 @@ export default function AppLayout() {
     >
       <Stack.Screen name="(tabs)" options={{ title: 'RasaNote', headerShown: false }} />
       <Stack.Screen name="recipe/[id]" options={{ title: 'Recipe' }} />
+      <Stack.Screen name="profile" options={{ title: 'Profile' }} />
     </Stack>
   );
 }

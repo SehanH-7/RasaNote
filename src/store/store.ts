@@ -1,11 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit';
 
+import { authReducer } from '@/features/auth/authSlice';
 import { recipesApi } from '@/services/recipesApi';
 
 /** A function rather than a single object, so each test can have a fresh store. */
 export function createStore() {
   return configureStore({
     reducer: {
+      auth: authReducer,
       [recipesApi.reducerPath]: recipesApi.reducer,
     },
     // RTK Query needs its middleware for caching and request handling.

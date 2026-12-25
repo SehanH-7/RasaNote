@@ -18,7 +18,6 @@ export default function HomeScreen() {
         label="Open sample recipe"
         onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: '52772' } })}
       />
-      <Button label="Go to login" variant="secondary" onPress={() => router.push('/login')} />
     </Screen>
   );
 }

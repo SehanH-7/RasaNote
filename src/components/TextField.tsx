@@ -1,10 +1,11 @@
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import type { ComponentProps } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '@/theme';
 
 import { AppText } from './AppText';
 
-type TextFieldProps = TextInputProps & {
+export type TextFieldProps = ComponentProps<typeof TextInput> & {
   label: string;
   error?: string;
 };
