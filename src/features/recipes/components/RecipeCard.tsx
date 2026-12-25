@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
 import { colors, radius, spacing } from '@/theme';
 
 import { getRecipeSubtitle } from '../recipeBrowsing';
@@ -14,25 +15,31 @@ export const RecipeCard = memo(function RecipeCard({ recipe }: { recipe: RecipeS
   const subtitle = getRecipeSubtitle(recipe);
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[recipe.title, subtitle].filter(Boolean).join(', ')}
-      accessibilityHint="Opens the recipe"
-      onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-    >
-      <RecipeImage url={recipe.imageUrl} />
-      <View style={styles.text}>
-        <AppText variant="label" numberOfLines={2}>
-          {recipe.title}
-        </AppText>
-        {subtitle ? (
-          <AppText variant="caption" color="textMuted" numberOfLines={2}>
-            {subtitle}
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[recipe.title, subtitle].filter(Boolean).join(', ')}
+        accessibilityHint="Opens the recipe"
+        onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
+        style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+      >
+        <RecipeImage url={recipe.imageUrl} />
+        <View style={styles.text}>
+          <AppText variant="label" numberOfLines={2}>
+            {recipe.title}
           </AppText>
-        ) : null}
+          {subtitle ? (
+            <AppText variant="caption" color="textMuted" numberOfLines={2}>
+              {subtitle}
+            </AppText>
+          ) : null}
+        </View>
+      </Pressable>
+      {/* Beside the link, not inside it, so tapping the heart never opens the recipe. */}
+      <View style={styles.favourite}>
+        <FavouriteButton recipe={recipe} />
       </View>
-    </Pressable>
+    </View>
   );
 });
 
@@ -45,6 +52,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
+  link: { flex: 1 },
   pressed: { opacity: 0.8 },
+  favourite: { position: 'absolute', top: 0, right: 0 },
   text: { padding: spacing.sm, gap: spacing.xs },
 });
