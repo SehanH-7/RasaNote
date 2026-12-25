@@ -5,8 +5,8 @@
 | 1. Foundation | Complete, merged into `develop` |
 | 2. Authentication and session | Complete, merged into `develop` |
 | 3. Recipe API, home, search and details | Complete, merged into `develop`. Not tested on a phone yet |
-| 4. Persistent favourites | In progress: checkpoint 1 of 2 complete, waiting for review |
-| 5. Personal notes, photos and permissions | Not started |
+| 4. Persistent favourites | Complete on `feature/favourites`, waiting for review. Not tested on a phone yet |
+| 5. Personal notes, photos and permissions | Next |
 | 6. Tests, lint, documentation and final review | Not started |
 
 ## Phase 1: Foundation (25 December 2026)
@@ -83,8 +83,11 @@ SecureStore and session restore are only covered by tests that use mocks, not by
 4. Log in, wait more than 60 minutes and reopen the app. You should still be signed in.
 5. Check that the keyboard does not cover the lower fields on Register.
 6. Check that the Android back button on Home does not return to Login.
-7. After Phase 4 checkpoint 2: add favourites, fully close the app and reopen it. They should still
-   be there. Log in with another account and check that its list is separate.
+7. Add favourites, fully close the app and reopen it. They should still be there.
+8. Log out and log in with another account. Its favourites should be separate. The first list should
+   return when you log back in to the first account.
+9. Tap hearts on the cards. They should be easy to hit and should never open the recipe.
+10. Turn on airplane mode and open Favourites. The saved recipes should still be listed.
 
 ### Open issues
 - **Deadline:** the brief says 13 December 2026. The lecturer has been told about the laptop problem.
@@ -96,9 +99,6 @@ SecureStore and session restore are only covered by tests that use mocks, not by
   `npm audit fix --force`, because it would downgrade Expo to SDK 52.
 - **Web back button:** it is 30 px high in the browser header, below the 48 target. Check its size
   on Android.
-
-### Temporary items to remove
-- The placeholder text on Favourites (Phase 4).
 
 ## Phase 3: Recipe discovery (started 25 December 2026)
 
@@ -221,14 +221,17 @@ Known limits:
 
 | Checkpoint | Status |
 |---|---|
-| 1. Favourite state, storage and tests | Complete, waiting for review |
-| 2. Favourite buttons and the Favourites tab | Not started |
+| Storage foundation: favourite state, storage and tests | Complete |
+| 1. Reusable heart button with error feedback | Complete |
+| 2. Hearts on recipe cards and Details | Complete |
+| 3. Favourites tab | Complete |
+| 4. Full browser check and extra tests | Complete |
+| 5. Documentation and final checks | Complete |
 
-### Checkpoint 1 completed
+### Storage foundation
 - Installed `@react-native-async-storage/async-storage` 2.2.0, the version Expo SDK 58 recommends.
 - Add, remove and check favourites by recipe ID, in `src/features/favourites/`.
 - Favourites load after login and after a restored session.
-- No buttons or lists yet, so the app looks the same as before.
 
 ### How favourites are stored
 - **Separate accounts:** each account has its own storage key, such as `rasanote.favourites.1`. The
@@ -249,20 +252,42 @@ Known limits:
 | Storage cannot be read | Status is `failed`, nothing is overwritten, and loading can be tried again |
 | A change cannot be saved | The list stays as it was and a message is returned for the screen to show |
 
-### Checkpoint 1 check results
+### Heart button and Favourites tab
+- The heart is on the Home cards, search results, Details and the Favourites tab. All of them update
+  together because they read the same Redux state.
+- On a card, the heart sits beside the area that opens the recipe, not inside it. Tapping the heart
+  never opens the recipe.
+- The heart changes only after the favourite is saved. If saving fails, a dialog offers "Try again".
+- Feather has no filled heart, so the circle behind it turns coral instead.
+- The Favourites tab shows the saved card details, newest first. It opens without internet, but
+  photos and Details still need a connection.
+- It has loading, empty and error states. The error says that the favourites were not deleted.
+
+### Final check results
 
 | Check | Result |
 |---|---|
 | TypeScript | Passed |
 | ESLint | Passed |
-| Jest | 119 tests passed in 12 files, 21 of them new |
+| Jest | 122 tests passed in 12 files |
 | `expo-doctor` | 20 of 20 checks passed |
-| Browser (headless Edge, through the Redux store) | Two real demo accounts stayed separate. Reload, damaged data and full storage worked |
+| Browser (headless Edge, two real demo accounts) | Add, open the tab, open Details, remove, reload, switch accounts, offline, storage errors and the Enter key worked with no console errors |
+| Screen widths 320, 390 and 1280 | Nothing overflowed |
 | Android JavaScript bundle | Built successfully, but not run on a device |
 
-The browser uses `localStorage` for AsyncStorage, so this does not prove that storage works on a phone.
+**Physical Android testing is still pending.** The browser uses `localStorage` for AsyncStorage, so
+these results do not prove that favourites survive a restart on a phone. See the Android checks above.
 
-### Remaining in Phase 4
-- Favourite button on the recipe cards and on Details, with a message when a change cannot be saved.
-- Favourites tab with loading, empty and error states.
-- Phase 5 will add a confirmation before removing a favourite that has notes or photos.
+There are no automated tests for the screens themselves, because React Native Testing Library is not
+installed.
+
+## Next: Phase 5, personal notes and photos
+- Add, edit and delete a note and a photo for each favourite, and show them on Details.
+- Confirm before removing a favourite that has a note or photo (SRS FR-26).
+- Needs approval to install `expo-image-picker` and `expo-file-system`.
+- Camera, gallery and permissions need a real phone, so arrange one before this phase.
+
+## Still needed for Phase 6
+- README: screenshots, the state-management choice and at least three key decisions. The brief asks
+  for the key decisions in my own words.
+- `AI_USAGE.md` and the demo video.
