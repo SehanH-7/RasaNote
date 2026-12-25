@@ -19,7 +19,15 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "output": "single",
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "scheme": "rasanote",
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
