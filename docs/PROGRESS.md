@@ -4,9 +4,9 @@
 |---|---|
 | 1. Foundation | Complete, merged into `develop` |
 | 2. Authentication and session | Complete, merged into `develop` |
-| 3. Recipe API, home, search and details | Complete, checkpoint 3 waiting for review. Not tested on a phone yet |
-| 4. Persistent favourites | Next |
-| 5. Personal notes, photos and permissions | Not started |
+| 3. Recipe API, home, search and details | Complete, merged into `develop`. Not tested on a phone yet |
+| 4. Persistent favourites | Complete on `feature/favourites`, waiting for review. Not tested on a phone yet |
+| 5. Personal notes, photos and permissions | Next |
 | 6. Tests, lint, documentation and final review | Not started |
 
 ## Phase 1: Foundation (25 December 2026)
@@ -83,19 +83,22 @@ SecureStore and session restore are only covered by tests that use mocks, not by
 4. Log in, wait more than 60 minutes and reopen the app. You should still be signed in.
 5. Check that the keyboard does not cover the lower fields on Register.
 6. Check that the Android back button on Home does not return to Login.
+7. Add favourites, fully close the app and reopen it. They should still be there.
+8. Log out and log in with another account. Its favourites should be separate. The first list should
+   return when you log back in to the first account.
+9. Tap hearts on the cards. They should be easy to hit and should never open the recipe.
+10. Turn on airplane mode and open Favourites. The saved recipes should still be listed.
 
 ### Open issues
 - **Deadline:** the brief says 13 December 2026. The lecturer has been told about the laptop problem.
 - **Android:** nothing has been tested on a phone or emulator yet.
 - **Expo Go:** the Expo CLI reports the Feather icon package as incompatible because it contains
   native folders. Expo says these icon packages work in Expo Go. Check this on a phone.
-- **Security audit:** `npm audit` reports moderate issues inside Expo's own packages. Do not run
+- **Security audit:** `npm audit` reports moderate issues inside Expo's own packages, and high ones
+  inside the Jest test tools (`parse5`), which are not part of the app. Do not run
   `npm audit fix --force`, because it would downgrade Expo to SDK 52.
 - **Web back button:** it is 30 px high in the browser header, below the 48 target. Check its size
   on Android.
-
-### Temporary items to remove
-- The placeholder text on Favourites (Phase 4).
 
 ## Phase 3: Recipe discovery (started 25 December 2026)
 
@@ -103,7 +106,7 @@ SecureStore and session restore are only covered by tests that use mocks, not by
 |---|---|
 | 1. Recipe types, API service and tests | Complete, committed |
 | 2. Home: recipe cards, categories and search | Complete, committed |
-| 3. Recipe details | Complete, waiting for review |
+| 3. Recipe details | Complete, merged |
 
 ### Checkpoint 1 completed
 - The app's own recipe types in `src/features/recipes/types.ts`. Screens will not use TheMealDB's
@@ -214,7 +217,77 @@ Known limits:
 | Screen widths 320, 390 and 1280 | Nothing overflowed |
 | Android JavaScript bundle | Built successfully, but not run on a device |
 
-## Next: Phase 4, persistent favourites
-- Add and remove favourites from the recipe cards and Details.
-- List them in the Favourites tab and keep them after the app restarts.
-- Needs approval to install `@react-native-async-storage/async-storage`.
+## Phase 4: Persistent favourites (started 26 December 2026)
+
+| Checkpoint | Status |
+|---|---|
+| Storage foundation: favourite state, storage and tests | Complete |
+| 1. Reusable heart button with error feedback | Complete |
+| 2. Hearts on recipe cards and Details | Complete |
+| 3. Favourites tab | Complete |
+| 4. Full browser check and extra tests | Complete |
+| 5. Documentation and final checks | Complete |
+
+### Storage foundation
+- Installed `@react-native-async-storage/async-storage` 2.2.0, the version Expo SDK 58 recommends.
+- Add, remove and check favourites by recipe ID, in `src/features/favourites/`.
+- Favourites load after login and after a restored session.
+
+### How favourites are stored
+- **Separate accounts:** each account has its own storage key, such as `rasanote.favourites.1`. The
+  list in Redux is emptied on logout and login, and a late result for another account is ignored.
+- **After logout:** the saved list stays on the phone and returns when that user logs in again.
+- **What is saved:** the recipe ID, title, image link, category and origin, as SRS section 6.1 suggests.
+  The Favourites tab can then show its cards without a request for each recipe.
+- **Tokens:** login tokens stay in SecureStore. AsyncStorage is not encrypted and holds only recipes.
+- **One change at a time:** storage changes wait for each other, so quick taps cannot lose a favourite.
+
+### How problems are handled
+
+| Problem | Result |
+|---|---|
+| Nothing saved | Empty list |
+| Damaged text | Empty list, replaced at the next save |
+| One damaged item | Skipped, and the other favourites are kept |
+| Storage cannot be read | Status is `failed`, nothing is overwritten, and loading can be tried again |
+| A change cannot be saved | The list stays as it was and a message is returned for the screen to show |
+
+### Heart button and Favourites tab
+- The heart is on the Home cards, search results, Details and the Favourites tab. All of them update
+  together because they read the same Redux state.
+- On a card, the heart sits beside the area that opens the recipe, not inside it. Tapping the heart
+  never opens the recipe.
+- The heart changes only after the favourite is saved. If saving fails, a dialog offers "Try again".
+- Feather has no filled heart, so the circle behind it turns coral instead.
+- The Favourites tab shows the saved card details, newest first. It opens without internet, but
+  photos and Details still need a connection.
+- It has loading, empty and error states. The error says that the favourites were not deleted.
+
+### Final check results
+
+| Check | Result |
+|---|---|
+| TypeScript | Passed |
+| ESLint | Passed |
+| Jest | 122 tests passed in 12 files |
+| `expo-doctor` | 20 of 20 checks passed |
+| Browser (headless Edge, two real demo accounts) | Add, open the tab, open Details, remove, reload, switch accounts, offline, storage errors and the Enter key worked with no console errors |
+| Screen widths 320, 390 and 1280 | Nothing overflowed |
+| Android JavaScript bundle | Built successfully, but not run on a device |
+
+**Physical Android testing is still pending.** The browser uses `localStorage` for AsyncStorage, so
+these results do not prove that favourites survive a restart on a phone. See the Android checks above.
+
+There are no automated tests for the screens themselves, because React Native Testing Library is not
+installed.
+
+## Next: Phase 5, personal notes and photos
+- Add, edit and delete a note and a photo for each favourite, and show them on Details.
+- Confirm before removing a favourite that has a note or photo (SRS FR-26).
+- Needs approval to install `expo-image-picker` and `expo-file-system`.
+- Camera, gallery and permissions need a real phone, so arrange one before this phase.
+
+## Still needed for Phase 6
+- README: screenshots, the state-management choice and at least three key decisions. The brief asks
+  for the key decisions in my own words.
+- `AI_USAGE.md` and the demo video.

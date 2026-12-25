@@ -3,19 +3,21 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { colors, radius, spacing } from '@/theme';
 
 import { AppText } from './AppText';
-import { Button } from './Button';
+import { Button, type ButtonVariant } from './Button';
 
 type ConfirmDialogProps = {
   visible: boolean;
   title: string;
   message: string;
   confirmLabel: string;
+  /** Red unless set, because most confirmations delete something. */
+  confirmVariant?: ButtonVariant;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
 /**
- * Asks before a destructive action. We use this instead of React Native's
+ * Asks the user to confirm or cancel. We use this instead of React Native's
  * Alert because Alert does nothing in the browser.
  */
 export function ConfirmDialog({
@@ -23,6 +25,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  confirmVariant = 'danger',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -32,7 +35,7 @@ export function ConfirmDialog({
         <View style={styles.dialog} accessibilityViewIsModal>
           <AppText variant="heading">{title}</AppText>
           <AppText>{message}</AppText>
-          <Button label={confirmLabel} variant="danger" onPress={onConfirm} />
+          <Button label={confirmLabel} variant={confirmVariant} onPress={onConfirm} />
           <Button label="Cancel" variant="secondary" onPress={onCancel} />
         </View>
       </View>

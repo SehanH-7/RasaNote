@@ -4,7 +4,7 @@ import { colors, MIN_TOUCH_TARGET, radius, spacing, type ColorName } from '@/the
 
 import { AppText } from './AppText';
 
-type ButtonVariant = 'primary' | 'secondary' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
 type ButtonProps = {
   label: string;

@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
 import { colors, radius, spacing } from '@/theme';
 
 import { getRecipeSubtitle } from '../recipeBrowsing';
@@ -16,6 +17,9 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
     <>
       <View style={styles.photo}>
         <RecipeImage url={imageUrl} aspectRatio={4 / 3} />
+        <View style={styles.favourite}>
+          <FavouriteButton recipe={recipe} />
+        </View>
       </View>
 
       <View style={styles.titles}>
@@ -67,6 +71,7 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
 
 const styles = StyleSheet.create({
   photo: { overflow: 'hidden', borderRadius: radius.md },
+  favourite: { position: 'absolute', top: spacing.xs, right: spacing.xs },
   titles: { gap: spacing.xs },
   section: { gap: spacing.md, marginTop: spacing.sm },
   ingredients: {
