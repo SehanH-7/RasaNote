@@ -50,3 +50,6 @@ yarn-error.*
 
 # Editor settings
 .vscode/
+
+# University assignment brief
+/docs/IN3210_Assignment_2_React_Native.pdf
