@@ -5,9 +5,9 @@
 | 1. Foundation | Complete, merged into `develop` |
 | 2. Authentication and session | Complete, merged into `develop` |
 | 3. Recipe API, home, search and details | Complete, merged into `develop`. Not tested on a phone yet |
-| 4. Persistent favourites | Complete on `feature/favourites`, waiting for review. Not tested on a phone yet |
-| 5. Personal notes, photos and permissions | Next |
-| 6. Tests, lint, documentation and final review | Not started |
+| 4. Persistent favourites | Complete, merged into `develop`. Not tested on a phone yet |
+| 5. Personal notes, photos and permissions | Complete on `feature/notes-photos`, waiting for review. Not tested on a phone yet |
+| 6. Tests, lint, documentation and final review | Next |
 
 ## Phase 1: Foundation (25 December 2026)
 
@@ -88,6 +88,16 @@ SecureStore and session restore are only covered by tests that use mocks, not by
    return when you log back in to the first account.
 9. Tap hearts on the cards. They should be easy to hit and should never open the recipe.
 10. Turn on airplane mode and open Favourites. The saved recipes should still be listed.
+11. Take a photo for a favourite. Android should ask for camera permission, and the photo should show.
+12. Refuse the camera permission. The app should explain it, and the gallery should still work.
+13. Refuse it until Android stops asking. "Open settings" should open the RasaNote settings.
+14. Choose a photo from the gallery, and also cancel both the camera and the gallery.
+15. Add a note and photo, fully close the app and reopen it. Both should still be there.
+16. Delete the original from the gallery. The photo in RasaNote should stay.
+17. Change and remove a photo. The original in the gallery should not be deleted.
+18. Check that the keyboard does not cover the note field.
+19. Turn on "Don't keep activities" in the developer options and take a photo. The app should not
+    crash. The photo may be lost (see the known limits of Phase 5).
 
 ### Open issues
 - **Deadline:** the brief says 13 December 2026. The lecturer has been told about the laptop problem.
@@ -281,11 +291,71 @@ these results do not prove that favourites survive a restart on a phone. See the
 There are no automated tests for the screens themselves, because React Native Testing Library is not
 installed.
 
-## Next: Phase 5, personal notes and photos
-- Add, edit and delete a note and a photo for each favourite, and show them on Details.
-- Confirm before removing a favourite that has a note or photo (SRS FR-26).
-- Needs approval to install `expo-image-picker` and `expo-file-system`.
-- Camera, gallery and permissions need a real phone, so arrange one before this phase.
+## Phase 5: Personal notes and photos (26 December 2026)
+
+| Checkpoint | Status |
+|---|---|
+| 1. Storage for notes and photo names, with tests | Complete |
+| 2. Note editing on Details | Complete |
+| 3. Camera, gallery, permissions and photo files | Complete |
+| 4. Photo preview, replacement and removal | Complete |
+| 5. Full browser check, documentation and final checks | Complete |
+
+### What was added
+- "My journal" on Details. Favourites can have one note (up to 1000 characters) and one photo.
+- Notes can be added, edited and deleted. If saving fails, the typed text stays on the screen.
+- Photos can be taken, chosen, opened in full, changed and removed.
+- Removing a favourite that has a note or photo asks first and names what will be deleted (SRS FR-26).
+- Installed `expo-image-picker` 58.0.10 and `expo-file-system` 58.0.18, the versions for SDK 58.
+
+### How the journal is stored
+- **Separate accounts:** notes use a key such as `rasanote.journal.1`, and photos a folder such as
+  `journal-photos/1`. The storage rules are shared with favourites in `src/services/accountStorage.ts`.
+- **Our own copy:** the picker returns a temporary file. The app copies it to its document folder and
+  saves only the file name, because the full path can change when the app is updated.
+- **Safe order:** copy the new photo, save its name, then delete the old file. If a step fails, the
+  old photo is kept.
+- **Gallery photos:** the app deletes files only from its own folder, never from the gallery.
+
+### How problems are handled
+
+| Problem | Result |
+|---|---|
+| User cancels the camera or gallery | Nothing changes and no error is shown |
+| Camera permission denied | Explained, and the gallery still works |
+| Android no longer asks for permission | An "Open settings" button is shown |
+| No camera, or it cannot open | The message suggests the gallery |
+| Photo cannot be copied or saved | The old photo is kept and the new copy is deleted |
+| Photo file is missing | A placeholder is shown, and the photo can be changed or removed |
+| Journal cannot be read | "Try again" is shown and nothing is overwritten |
+
+The gallery needs no permission, because the phone's own photo picker shares only the chosen photo.
+The microphone permission that ImagePicker normally adds is turned off in `app.json`.
+
+### Known limits
+- Details needs internet to load the recipe, so notes cannot be read offline.
+- Leaving Details while writing a note loses the unsaved text.
+- Android can close the app while the camera is open if memory is low. That photo is then lost and
+  must be taken again. ImagePicker's `getPendingResultAsync` could recover it later.
+- If the app is closed in the middle of saving, an unused photo file can stay in the app's folder.
+- Android's or iCloud's own phone backup may include app data. RasaNote itself does not upload it.
+
+### Final check results
+
+| Check | Result |
+|---|---|
+| TypeScript | Passed |
+| ESLint | Passed |
+| Jest | 155 tests passed in 16 files, 33 of them new |
+| `expo-doctor` | 20 of 20 checks passed |
+| Browser (headless Edge, two real demo accounts) | Notes, photos, cancelling, storage errors, missing files, switching accounts and the Enter key worked with no console errors |
+| Browser with a simulated permission answer | Denied and "do not ask again" messages worked |
+| Screen widths 320, 390 and 1280 | Nothing overflowed |
+| Android JavaScript bundle | Built successfully, but not run on a device |
+
+**Physical Android testing is still pending** for the camera, gallery, permission windows, photo files
+and restarts. In the browser, "Take photo" opens a file window, permission is always granted and
+photos are kept in memory, so these results do not prove that they work on a phone.
 
 ## Still needed for Phase 6
 - README: screenshots, the state-management choice and at least three key decisions. The brief asks

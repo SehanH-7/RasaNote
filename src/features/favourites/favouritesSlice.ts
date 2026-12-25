@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import { login, logout, restoreSession } from '@/features/auth/authSlice';
+import { deleteEntry, type JournalState } from '@/features/journal/journalSlice';
 import type { RecipeSummary } from '@/features/recipes/types';
 
 import * as favouritesStorage from './favouritesStorage';
@@ -18,7 +19,10 @@ const initialState: FavouritesState = { userId: null, status: 'idle', items: [] 
 /** A list together with its owner, so a late result cannot reach another account. */
 type SavedFavourites = { userId: number; items: RecipeSummary[] };
 
-type ThunkConfig = { state: { favourites: FavouritesState }; rejectValue: string };
+type ThunkConfig = {
+  state: { favourites: FavouritesState; journal: JournalState };
+  rejectValue: string;
+};
 
 /** Reads the saved favourites after login or app launch. Also used to try again. */
 export const loadFavourites = createAsyncThunk<SavedFavourites, number>(
@@ -50,10 +54,15 @@ export const addFavourite = createAsyncThunk<SavedFavourites, RecipeSummary, Thu
   },
 );
 
+/**
+ * Also deletes the recipe's note and photo, so the screen must ask first. They
+ * go first: if a step fails, the recipe is still a favourite and can be retried.
+ */
 export const removeFavourite = createAsyncThunk<SavedFavourites, string, ThunkConfig>(
   'favourites/remove',
-  async (recipeId, { getState, rejectWithValue }) => {
+  async (recipeId, { dispatch, getState, rejectWithValue }) => {
     try {
+      await dispatch(deleteEntry(recipeId)).unwrap();
       return await saveChange(getState().favourites.userId, (userId) =>
         favouritesStorage.removeFavourite(userId, recipeId),
       );

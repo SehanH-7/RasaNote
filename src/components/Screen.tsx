@@ -7,8 +7,10 @@ import { colors, MAX_CONTENT_WIDTH, spacing } from '@/theme';
 type ScreenProps = PropsWithChildren<{
   /** Sides that need space for a notch or system bar. Headers and tab bars add their own. */
   edges?: Edge[];
-  /** Keeps inputs visible above the keyboard. For form screens without a header. */
+  /** Keeps inputs visible above the keyboard. */
   avoidKeyboard?: boolean;
+  /** Height of the header above this screen, if there is one. */
+  headerHeight?: number;
   /** Turn off when the content is a list that scrolls and sets its own padding. */
   scrollable?: boolean;
 }>;
@@ -18,11 +20,17 @@ export function Screen({
   children,
   edges = ['left', 'right'],
   avoidKeyboard = false,
+  headerHeight = 0,
   scrollable = true,
 }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={edges}>
-      <KeyboardAvoidingView behavior="padding" enabled={avoidKeyboard} style={styles.fill}>
+      <KeyboardAvoidingView
+        behavior="padding"
+        enabled={avoidKeyboard}
+        keyboardVerticalOffset={headerHeight}
+        style={styles.fill}
+      >
         {scrollable ? (
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             {children}
