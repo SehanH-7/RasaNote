@@ -3,8 +3,8 @@
 | Phase | Status |
 |---|---|
 | 1. Foundation | Complete, merged into `develop` |
-| 2. Authentication and session | Complete, waiting for review |
-| 3. Recipe API, home, search and details | Next |
+| 2. Authentication and session | Complete, merged into `develop` |
+| 3. Recipe API, home, search and details | In progress: checkpoint 1 of 3 complete, waiting for review |
 | 4. Persistent favourites | Not started |
 | 5. Personal notes, photos and permissions | Not started |
 | 6. Tests, lint, documentation and final review | Not started |
@@ -85,7 +85,7 @@ SecureStore and session restore are only covered by tests that use mocks, not by
 6. Check that the Android back button on Home does not return to Login.
 
 ### Open issues
-- **Deadline:** the brief says 13 December 2026. Confirm whether an extension applies.
+- **Deadline:** the brief says 13 December 2026. The lecturer has been told about the laptop problem.
 - **Android:** nothing has been tested on a phone or emulator yet.
 - **Expo Go:** the Expo CLI reports the Feather icon package as incompatible because it contains
   native folders. Expo says these icon packages work in Expo Go. Check this on a phone.
@@ -97,9 +97,56 @@ SecureStore and session restore are only covered by tests that use mocks, not by
 ### Temporary items to remove
 - "Open sample recipe" on Home.
 
-## Next: Phase 3, recipe API, home, search and details
-- Recipe cards on Home with an image, title and description.
-- Category browsing and search using TheMealDB.
+## Phase 3: Recipe discovery (started 25 December 2026)
+
+| Checkpoint | Status |
+|---|---|
+| 1. Recipe types, API service and tests | Complete, waiting for review |
+| 2. Home: recipe cards, categories and search | Not started |
+| 3. Recipe details | Not started |
+
+### Checkpoint 1 completed
+- The app's own recipe types in `src/features/recipes/types.ts`. Screens will not use TheMealDB's
+  field names.
+- Checks and conversion of TheMealDB replies in `src/features/recipes/mealDb.ts`.
+- Four requests in `src/services/recipesApi.ts`: categories, recipes by category, search by name and
+  one recipe by ID.
+- Requests stop after 10 seconds. `getRecipeErrorMessage` gives a different message for connection
+  problems and service problems.
+- No packages were added and no screens were changed.
+
+### How bad data is handled
+
+| Reply | Result |
+|---|---|
+| Missing image, category, origin or measure | That value becomes `null` and the recipe still shows |
+| Recipe in a list without an ID or title | Skipped, and the other recipes still show |
+| Nothing matches | Empty list |
+| Unknown or invalid recipe ID | `null`, so Details can show "not found" |
+| Nothing readable, not JSON, or a server error | Error with a clear message |
+
+### Check results
+
+| Check | Result |
+|---|---|
+| TypeScript | Passed |
+| ESLint | Passed |
+| Jest | 67 tests passed in 8 files, 32 of them new |
+| Live TheMealDB (one-off check) | All 14 categories loaded, and all 790 recipes checked were readable |
+| Android JavaScript bundle | Built successfully, but not run on a device |
+
+### What we learned about TheMealDB
+- Browsing by category returns only the title, image, area and country. There is no description, so
+  cards will show the category and origin instead.
+- About a quarter of recipes have no area, so the app uses the country.
+- An ID that is not a number returns the text "Invalid ID" with a success status.
+- Instructions mark their steps in several ways ("step 1", "1.", "01.", "▢"). The app removes the
+  markers so that it can number every recipe the same way.
+- Some recipes have headings such as "Notes" on their own line. These still count as steps.
+
+### Remaining in Phase 3
+- Home: recipe cards with an image, title, category and origin, plus category browsing and search.
 - Details loaded by recipe ID, with ingredients, measurements and instructions.
-- Loading, empty and error states with retry.
+- Loading, empty and error states with retry on both screens.
+- Remove "Open sample recipe" from Home.
 - The favourite button on cards and Details comes in Phase 4.
