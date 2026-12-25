@@ -66,7 +66,11 @@ it('keeps each account separate', async () => {
 
 it('keeps the note when the saved photo name is not a plain file name', async () => {
   const names = ['../../secret.jpg', 'file:///gallery/IMG_1.jpg', 5];
-  const saved = names.map((photoName, index) => ({ recipeId: `${index}`, noteText: 'Ok', photoName }));
+  const saved = names.map((photoName, index) => ({
+    recipeId: `${index}`,
+    noteText: 'Ok',
+    photoName,
+  }));
   await AsyncStorage.setItem(emilysKey, JSON.stringify(saved));
 
   const entries = await loadEntries(EMILY);

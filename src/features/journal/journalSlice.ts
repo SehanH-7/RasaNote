@@ -5,6 +5,7 @@ import type { RecipeSummary } from '@/features/recipes/types';
 
 import * as journalStorage from './journalStorage';
 import type { JournalChange, JournalEntry } from './journalStorage';
+import * as photoStorage from './photoStorage';
 
 export type JournalState = {
   /** The account this journal belongs to, or null when signed out. */
@@ -19,8 +20,10 @@ const initialState: JournalState = { userId: null, status: 'idle', entries: [] }
 /** The entries together with their owner, so a late result cannot reach another account. */
 type SavedJournal = { userId: number; entries: JournalEntry[] };
 
+type JournalRootState = { journal: JournalState; favourites: { items: RecipeSummary[] } };
+
 type ThunkConfig = {
-  state: { journal: JournalState; favourites: { items: RecipeSummary[] } };
+  state: JournalRootState;
   rejectValue: string;
 };
 
@@ -30,9 +33,14 @@ export const loadJournal = createAsyncThunk<SavedJournal, number>(
   async (userId) => ({ userId, entries: await journalStorage.loadEntries(userId) }),
 );
 
-/** Saves a change for the signed-in user. */
+const isFavourite = ({ favourites }: JournalRootState, recipeId: string) =>
+  favourites.items.some(({ id }) => id === recipeId);
+
+const NOT_A_FAVOURITE = 'Add this recipe to your favourites first.';
+
+/** Saves a change for the signed-in user, then deletes a photo that is no longer used. */
 async function saveChange(
-  { journal }: { journal: JournalState },
+  { journal }: JournalRootState,
   recipeId: string,
   change: JournalChange,
 ): Promise<SavedJournal> {
@@ -40,7 +48,10 @@ async function saveChange(
   if (userId === null) {
     throw new Error('The journal needs a signed-in user');
   }
-  const { entries } = await journalStorage.updateEntry(userId, recipeId, change);
+  const { entries, oldPhoto } = await journalStorage.updateEntry(userId, recipeId, change);
+  if (oldPhoto) {
+    await photoStorage.deletePhoto(userId, oldPhoto);
+  }
   return { userId, entries };
 }
 
@@ -50,13 +61,41 @@ type NoteForm = { recipeId: string; noteText: string };
 export const saveNote = createAsyncThunk<SavedJournal, NoteForm, ThunkConfig>(
   'journal/saveNote',
   async ({ recipeId, noteText }, { getState, rejectWithValue }) => {
-    if (!getState().favourites.items.some(({ id }) => id === recipeId)) {
-      return rejectWithValue('Add this recipe to your favourites first.');
+    if (!isFavourite(getState(), recipeId)) {
+      return rejectWithValue(NOT_A_FAVOURITE);
     }
     try {
       return await saveChange(getState(), recipeId, { noteText: noteText.trim() });
     } catch {
       return rejectWithValue('Could not save your note. Please try again.');
+    }
+  },
+);
+
+type PhotoForm = { recipeId: string; pickedUri: string };
+
+/**
+ * Saves a photo and replaces the old one. The order matters: copy the new file,
+ * save its name, and only then delete the old file. If a step fails, the old
+ * photo is still there.
+ */
+export const savePhoto = createAsyncThunk<SavedJournal, PhotoForm, ThunkConfig>(
+  'journal/savePhoto',
+  async ({ recipeId, pickedUri }, { getState, rejectWithValue }) => {
+    const state = getState();
+    const { userId } = state.journal;
+    if (userId === null || !isFavourite(state, recipeId)) {
+      return rejectWithValue(NOT_A_FAVOURITE);
+    }
+    let photoName: string | null = null;
+    try {
+      photoName = await photoStorage.savePhoto(userId, pickedUri);
+      return await saveChange(state, recipeId, { photoName });
+    } catch {
+      if (photoName) {
+        await photoStorage.deletePhoto(userId, photoName);
+      }
+      return rejectWithValue('Could not save your photo. Please try again.');
     }
   },
 );
@@ -107,6 +146,7 @@ const journalSlice = createSlice({
       })
       .addCase(loadJournal.fulfilled, showSaved)
       .addCase(saveNote.fulfilled, showSaved)
+      .addCase(savePhoto.fulfilled, showSaved)
       .addCase(deleteEntry.fulfilled, showSaved);
   },
   selectors: {

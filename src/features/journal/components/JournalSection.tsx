@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -9,8 +9,14 @@ import { spacing } from '@/theme';
 
 import { loadJournal, selectJournalStatus } from '../journalSlice';
 import { RecipeNote } from './RecipeNote';
+import { RecipePhoto } from './RecipePhoto';
 
-/** The user's own note for a recipe. Only favourites can have one. */
+const STORAGE_INFO =
+  Platform.OS === 'web'
+    ? 'Browser preview: photos are lost when the page is refreshed.'
+    : 'Saved only on this phone. There is no online backup.';
+
+/** The user's own note and photo for a recipe. Only favourites can have them. */
 export function JournalSection({ recipeId }: { recipeId: string }) {
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector((state) => selectIsFavourite(state, recipeId));
@@ -26,7 +32,9 @@ export function JournalSection({ recipeId }: { recipeId: string }) {
   let content = <AppText color="textMuted">Loading your journal…</AppText>;
   if (!isFavourite) {
     content = (
-      <AppText color="textMuted">Tap the heart to save this recipe and add your own note.</AppText>
+      <AppText color="textMuted">
+        Tap the heart to save this recipe and add your own note and photo.
+      </AppText>
     );
   } else if (status === 'failed') {
     content = (
@@ -35,8 +43,16 @@ export function JournalSection({ recipeId }: { recipeId: string }) {
         <Button label="Try again" variant="secondary" onPress={retry} />
       </>
     );
-  } else if (status === 'ready') {
-    content = <RecipeNote recipeId={recipeId} />;
+  } else if (status === 'ready' && userId !== undefined) {
+    content = (
+      <>
+        <RecipePhoto recipeId={recipeId} userId={userId} />
+        <RecipeNote recipeId={recipeId} />
+        <AppText variant="caption" color="textMuted">
+          {STORAGE_INFO}
+        </AppText>
+      </>
+    );
   }
 
   return (

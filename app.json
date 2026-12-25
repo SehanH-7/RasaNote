@@ -24,7 +24,15 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "RasaNote uses the camera to add photos to your cooking journal.",
+          "photosPermission": "RasaNote uses the photos you choose in your cooking journal.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "rasanote",
     "experiments": {

@@ -11,12 +11,21 @@ import {
 import type { RecipeSummary } from '@/features/recipes/types';
 import { createStore, type AppStore } from '@/store/store';
 
-import { loadJournal, saveNote, selectEntry, selectJournalStatus } from '../journalSlice';
+import {
+  loadJournal,
+  saveNote,
+  savePhoto,
+  selectEntry,
+  selectJournalStatus,
+} from '../journalSlice';
+import * as photoStorage from '../photoStorage';
 
 jest.mock('@/features/auth/authApi');
 jest.mock('@/features/auth/tokenStorage');
+jest.mock('../photoStorage');
 
 const storage = jest.mocked(AsyncStorage);
+const photos = jest.mocked(photoStorage);
 
 const curry: RecipeSummary = {
   id: '1',
@@ -115,6 +124,68 @@ it('reports a journal that cannot be read', async () => {
   await store.dispatch(loadJournal(1));
 
   expect(selectJournalStatus(store.getState())).toBe('failed');
+});
+
+describe('photos', () => {
+  const photoName = (store: AppStore) => selectEntry(store.getState(), '1')?.photoName;
+  const addPhoto = (store: AppStore, name: string) => {
+    photos.savePhoto.mockResolvedValueOnce(name);
+    return store.dispatch(savePhoto({ recipeId: '1', pickedUri: 'file:///cache/new.jpg' }));
+  };
+
+  it('saves the name of our own copy, not the temporary address', async () => {
+    const store = await readyStore();
+    await addPhoto(store, 'a.jpg');
+
+    expect(photos.savePhoto).toHaveBeenCalledWith(1, 'file:///cache/new.jpg');
+    expect(photoName(store)).toBe('a.jpg');
+    expect(await AsyncStorage.getItem('rasanote.journal.1')).not.toContain('cache');
+  });
+
+  it('deletes the old photo only after the new one is saved', async () => {
+    const store = await readyStore();
+    await store.dispatch(write('Tasty'));
+    await addPhoto(store, 'a.jpg');
+    expect(photos.deletePhoto).not.toHaveBeenCalled();
+
+    await addPhoto(store, 'b.jpg');
+
+    expect(photoName(store)).toBe('b.jpg');
+    expect(note(store)).toBe('Tasty');
+    expect(photos.deletePhoto.mock.calls).toEqual([[1, 'a.jpg']]);
+  });
+
+  it('keeps the old photo and deletes the new copy when saving fails', async () => {
+    const store = await readyStore();
+    await addPhoto(store, 'a.jpg');
+    storage.setItem.mockRejectedValueOnce(new Error('Storage full'));
+
+    const result = await addPhoto(store, 'b.jpg');
+
+    expect(result.payload).toBe('Could not save your photo. Please try again.');
+    expect(photoName(store)).toBe('a.jpg');
+    expect(photos.deletePhoto.mock.calls).toEqual([[1, 'b.jpg']]);
+  });
+
+  it('changes nothing when the file cannot be copied', async () => {
+    const store = await readyStore();
+    photos.savePhoto.mockRejectedValueOnce(new Error('Disk full'));
+
+    await store.dispatch(savePhoto({ recipeId: '1', pickedUri: 'file:///cache/new.jpg' }));
+
+    expect(selectEntry(store.getState(), '1')).toBeUndefined();
+    expect(photos.deletePhoto).not.toHaveBeenCalled();
+  });
+
+  it('deletes the photo file together with its favourite', async () => {
+    const store = await readyStore();
+    await addPhoto(store, 'a.jpg');
+
+    await store.dispatch(removeFavourite('1'));
+
+    expect(photos.deletePhoto.mock.calls).toEqual([[1, 'a.jpg']]);
+    expect(selectEntry(store.getState(), '1')).toBeUndefined();
+  });
 });
 
 describe('removing a favourite', () => {
