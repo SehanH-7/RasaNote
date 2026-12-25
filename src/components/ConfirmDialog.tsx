@@ -12,6 +12,7 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   /** Red unless set, because most confirmations delete something. */
   confirmVariant?: ButtonVariant;
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -26,6 +27,7 @@ export function ConfirmDialog({
   message,
   confirmLabel,
   confirmVariant = 'danger',
+  cancelLabel = 'Cancel',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -38,7 +40,7 @@ export function ConfirmDialog({
           <AppText variant="heading">{title}</AppText>
           <AppText>{message}</AppText>
           <Button label={confirmLabel} variant={confirmVariant} onPress={onConfirm} />
-          <Button label="Cancel" variant="secondary" onPress={onCancel} />
+          <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
         </View>
       </View>
     </Modal>

@@ -1,3 +1,4 @@
+import { usePreventRemove } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -10,6 +11,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { createThemedStyles, radius, spacing } from '@/theme';
 
 import { saveNote, selectEntry } from '../journalSlice';
+import { hasUnsavedNote } from '../noteDraft';
 
 const MAX_LENGTH = 1000;
 
@@ -23,6 +25,17 @@ export function RecipeNote({ recipeId }: { recipeId: string }) {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  /** Repeats the "back" that was stopped, or null when the user is not leaving. */
+  const [leave, setLeave] = useState<(() => void) | null>(null);
+
+  // Stops every way back: the header arrow, a swipe and Android's back button.
+  usePreventRemove(hasUnsavedNote(draft, savedNote), ({ repeat }) => setLeave(() => repeat));
+
+  const discardAndLeave = () => {
+    setLeave(null);
+    setDraft(null);
+    leave?.();
+  };
 
   const edit = (text: string | null) => {
     setErrorMessage(null);
@@ -38,6 +51,7 @@ export function RecipeNote({ recipeId }: { recipeId: string }) {
     setIsSaving(false);
     if (saveNote.fulfilled.match(result)) {
       setDraft(null);
+      setLeave(null);
     } else {
       setErrorMessage(result.payload ?? 'Something went wrong.');
     }
@@ -78,6 +92,15 @@ export function RecipeNote({ recipeId }: { recipeId: string }) {
             />
           </View>
         </View>
+        <ConfirmDialog
+          visible={leave !== null}
+          title="Discard your changes?"
+          message="Your note has changes that are not saved."
+          confirmLabel="Discard"
+          cancelLabel="Keep editing"
+          onConfirm={discardAndLeave}
+          onCancel={() => setLeave(null)}
+        />
       </>
     );
   }
