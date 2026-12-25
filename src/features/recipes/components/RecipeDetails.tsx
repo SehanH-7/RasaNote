@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
+import { JournalSection } from '@/features/journal/components/JournalSection';
 import { colors, radius, spacing } from '@/theme';
 
 import { getRecipeSubtitle } from '../recipeBrowsing';
@@ -26,6 +27,8 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
         <AppText variant="title">{title}</AppText>
         {subtitle ? <AppText color="textMuted">{subtitle}</AppText> : null}
       </View>
+
+      <JournalSection recipeId={recipe.id} />
 
       {ingredients.length > 0 ? (
         <View style={styles.section}>

@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 
 import { Screen } from '@/components/Screen';
 import { StateView } from '@/components/StateView';
@@ -8,6 +9,7 @@ import { getRecipeErrorMessage, useGetRecipeQuery } from '@/services/recipesApi'
 /** Receives only the recipe ID and loads the recipe itself. */
 export default function RecipeDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const headerHeight = useHeaderHeight();
   const { currentData: recipe, error, isFetching, refetch } = useGetRecipeQuery(id);
 
   let content = <StateView type="loading" message="Loading recipe…" />;
@@ -29,5 +31,9 @@ export default function RecipeDetailsScreen() {
     );
   }
 
-  return <Screen edges={['bottom', 'left', 'right']}>{content}</Screen>;
+  return (
+    <Screen edges={['bottom', 'left', 'right']} avoidKeyboard headerHeight={headerHeight}>
+      {content}
+    </Screen>
+  );
 }
