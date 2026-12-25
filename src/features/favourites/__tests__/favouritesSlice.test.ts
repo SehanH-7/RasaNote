@@ -81,6 +81,20 @@ it('restores favourites after the app restarts', async () => {
   expect(favourites(store)).toEqual([curry]);
 });
 
+it('shows exactly what was saved after several quick taps', async () => {
+  const store = await signedInStore();
+
+  await Promise.all([
+    store.dispatch(addFavourite(curry)),
+    store.dispatch(addFavourite(flan)),
+    store.dispatch(removeFavourite('1')),
+  ]);
+  expect(favourites(store)).toEqual([flan]);
+
+  await store.dispatch(loadFavourites(1));
+  expect(favourites(store)).toEqual([flan]);
+});
+
 describe('different accounts', () => {
   it('hides favourites on logout and brings them back at the next login', async () => {
     const store = await signedInStore(1);
@@ -118,6 +132,27 @@ describe('different accounts', () => {
     expect(status(store)).toBe('loading');
   });
 
+  it('saves a late change to the account that made it', async () => {
+    const store = await signedInStore(1);
+
+    let finishSaving = () => {};
+    storage.getItem.mockImplementationOnce(
+      () => new Promise((resolve) => (finishSaving = () => resolve(null))),
+    );
+    const slowAdd = store.dispatch(addFavourite(curry));
+    await store.dispatch(logout());
+    await logIn(store, 2);
+    finishSaving();
+    await slowAdd;
+    await store.dispatch(loadFavourites(2));
+    expect(favourites(store)).toEqual([]);
+
+    await store.dispatch(logout());
+    await logIn(store, 1);
+    await store.dispatch(loadFavourites(1));
+    expect(favourites(store)).toEqual([curry]);
+  });
+
   it('saves nothing when signed out', async () => {
     const result = await createStore().dispatch(addFavourite(curry));
 
@@ -138,6 +173,20 @@ describe('storage failures', () => {
     await store.dispatch(loadFavourites(1));
     expect(status(store)).toBe('ready');
     expect(favourites(store)).toEqual([curry]);
+  });
+
+  it('brings back the whole list when a recipe is added after a failed load', async () => {
+    const store = await signedInStore();
+    await store.dispatch(addFavourite(curry));
+    await store.dispatch(logout());
+    await logIn(store, 1);
+    storage.getItem.mockRejectedValueOnce(new Error('Disk error'));
+    await store.dispatch(loadFavourites(1));
+
+    await store.dispatch(addFavourite(flan));
+
+    expect(status(store)).toBe('ready');
+    expect(favourites(store)).toEqual([flan, curry]);
   });
 
   it('does not show a favourite that could not be saved', async () => {
