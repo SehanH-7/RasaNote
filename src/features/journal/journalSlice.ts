@@ -100,6 +100,18 @@ export const savePhoto = createAsyncThunk<SavedJournal, PhotoForm, ThunkConfig>(
   },
 );
 
+/** Removes the photo but keeps the note. */
+export const removePhoto = createAsyncThunk<SavedJournal, string, ThunkConfig>(
+  'journal/removePhoto',
+  async (recipeId, { getState, rejectWithValue }) => {
+    try {
+      return await saveChange(getState(), recipeId, { photoName: null });
+    } catch {
+      return rejectWithValue('Could not remove your photo. Please try again.');
+    }
+  },
+);
+
 /** Deletes the note and photo of a recipe. */
 export const deleteEntry = createAsyncThunk<SavedJournal, string, ThunkConfig>(
   'journal/deleteEntry',
@@ -147,6 +159,7 @@ const journalSlice = createSlice({
       .addCase(loadJournal.fulfilled, showSaved)
       .addCase(saveNote.fulfilled, showSaved)
       .addCase(savePhoto.fulfilled, showSaved)
+      .addCase(removePhoto.fulfilled, showSaved)
       .addCase(deleteEntry.fulfilled, showSaved);
   },
   selectors: {

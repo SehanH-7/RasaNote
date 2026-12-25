@@ -51,7 +51,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={colors[text]} />
       ) : (
-        <AppText variant="label" color={text}>
+        <AppText variant="label" color={text} style={styles.label}>
           {label}
         </AppText>
       )}
@@ -69,6 +69,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  label: { textAlign: 'center' },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.5 },
 });

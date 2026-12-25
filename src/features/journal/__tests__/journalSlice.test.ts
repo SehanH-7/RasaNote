@@ -13,6 +13,7 @@ import { createStore, type AppStore } from '@/store/store';
 
 import {
   loadJournal,
+  removePhoto,
   saveNote,
   savePhoto,
   selectEntry,
@@ -174,6 +175,30 @@ describe('photos', () => {
     await store.dispatch(savePhoto({ recipeId: '1', pickedUri: 'file:///cache/new.jpg' }));
 
     expect(selectEntry(store.getState(), '1')).toBeUndefined();
+    expect(photos.deletePhoto).not.toHaveBeenCalled();
+  });
+
+  it('removes the photo and keeps the note', async () => {
+    const store = await readyStore();
+    await store.dispatch(write('Tasty'));
+    await addPhoto(store, 'a.jpg');
+
+    await store.dispatch(removePhoto('1'));
+
+    expect(photoName(store)).toBeNull();
+    expect(note(store)).toBe('Tasty');
+    expect(photos.deletePhoto.mock.calls).toEqual([[1, 'a.jpg']]);
+  });
+
+  it('keeps the photo file when removing it fails', async () => {
+    const store = await readyStore();
+    await addPhoto(store, 'a.jpg');
+    storage.setItem.mockRejectedValueOnce(new Error('Disk error'));
+
+    const result = await store.dispatch(removePhoto('1'));
+
+    expect(result.payload).toBe('Could not remove your photo. Please try again.');
+    expect(photoName(store)).toBe('a.jpg');
     expect(photos.deletePhoto).not.toHaveBeenCalled();
   });
 
