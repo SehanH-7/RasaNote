@@ -2,19 +2,32 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { Screen } from '@/components/Screen';
 import { StateView } from '@/components/StateView';
+import { RecipeDetails } from '@/features/recipes/components/RecipeDetails';
+import { getRecipeErrorMessage, useGetRecipeQuery } from '@/services/recipesApi';
 
-/** Placeholder: Phase 3 loads the recipe with this ID from TheMealDB. */
+/** Receives only the recipe ID and loads the recipe itself. */
 export default function RecipeDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { currentData: recipe, error, isFetching, refetch } = useGetRecipeQuery(id);
 
-  return (
-    <Screen edges={['bottom', 'left', 'right']}>
+  let content = <StateView type="loading" message="Loading recipe…" />;
+  if (recipe) {
+    content = <RecipeDetails recipe={recipe} />;
+  } else if (recipe === null) {
+    // The request worked, but TheMealDB has no recipe with this ID.
+    content = (
       <StateView
         type="empty"
-        icon="file-text"
-        title={`Recipe ${id}`}
-        message="Ingredients and instructions are added in Phase 3."
+        icon="search"
+        title="Recipe not found"
+        message="It may have been removed. Go back and choose another recipe."
       />
-    </Screen>
-  );
+    );
+  } else if (error && !isFetching) {
+    content = (
+      <StateView type="error" message={getRecipeErrorMessage(error)} onRetry={refetch} />
+    );
+  }
+
+  return <Screen edges={['bottom', 'left', 'right']}>{content}</Screen>;
 }
