@@ -66,7 +66,7 @@ describe('requests', () => {
     const { data } = await store.dispatch(getRecipe.initiate('52959'));
 
     expect(requestedUrl()).toBe(`${base}/lookup.php?i=52959`);
-    expect(data).toEqual({ ...salmon, ingredients: [], steps: [] });
+    expect(data).toEqual({ ...salmon, ingredients: [], instructions: [] });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -4,13 +4,19 @@ import { Image, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { colors } from '@/theme';
 
-/** Square recipe photo. Shows an icon when there is no photo or it cannot be loaded. */
-export function RecipeImage({ url }: { url: string | null }) {
+type RecipeImageProps = {
+  url: string | null;
+  /** Width divided by height. Square unless set. */
+  aspectRatio?: number;
+};
+
+/** Recipe photo. Shows an icon when there is no photo or it cannot be loaded. */
+export function RecipeImage({ url, aspectRatio = 1 }: RecipeImageProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   if (!url || url === failedUrl) {
     return (
-      <View style={[styles.image, styles.placeholder]}>
+      <View style={[styles.image, styles.placeholder, { aspectRatio }]}>
         <Icon name="image" size={32} color={colors.textMuted} />
       </View>
     );
@@ -22,12 +28,12 @@ export function RecipeImage({ url }: { url: string | null }) {
       alt=""
       resizeMode="cover"
       onError={() => setFailedUrl(url)}
-      style={styles.image}
+      style={[styles.image, { aspectRatio }]}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  image: { width: '100%', aspectRatio: 1, backgroundColor: colors.border },
+  image: { width: '100%', backgroundColor: colors.border },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
 });

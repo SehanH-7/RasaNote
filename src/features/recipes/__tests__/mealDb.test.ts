@@ -1,4 +1,4 @@
-import { categoryListReply, recipeListReply, recipeReply, toSteps } from '../mealDb';
+import { categoryListReply, recipeListReply, recipeReply } from '../mealDb';
 
 const meal = {
   idMeal: '52772',
@@ -81,12 +81,19 @@ describe('recipeReply', () => {
         { name: 'water', measure: null },
         { name: 'rice', measure: '3 cups' },
       ],
-      steps: ['Mix.', 'Bake.'],
+      instructions: [
+        { text: 'Mix.', number: 1 },
+        { text: 'Bake.', number: 2 },
+      ],
     });
   });
 
   it('still opens a recipe that has no ingredients or instructions', () => {
-    expect(recipeReply.parse({ meals: [meal] })).toEqual({ ...summary, ingredients: [], steps: [] });
+    expect(recipeReply.parse({ meals: [meal] })).toEqual({
+      ...summary,
+      ingredients: [],
+      instructions: [],
+    });
   });
 
   it.each([null, 'Invalid ID', []])('returns null when the recipe is not found (%p)', (meals) => {
@@ -104,26 +111,5 @@ describe('categoryListReply', () => {
     const categories = [{ idCategory: '1', strCategory: 'Beef', strCategoryThumb: image }];
 
     expect(categoryListReply.parse({ categories })).toEqual([{ name: 'Beef', imageUrl: image }]);
-  });
-});
-
-describe('toSteps', () => {
-  // These are the styles found in real TheMealDB recipes.
-  it.each([
-    ['"step 1" lines', 'step 1\r\nMix.\r\n\r\nstep 2\r\nBake.'],
-    ['number lines', '1\r\nMix.\r\n2\r\nBake.'],
-    ['numbered sentences', '1. Mix.\r\n2. Bake.'],
-    ['numbers without a space', '01.Mix.\r\n02.Bake.'],
-    ['"STEP 1 -" prefixes', 'STEP 1 - Mix.\r\nSTEP 2 - Bake.'],
-    ['checkbox lines', '▢\r\nMix.\r\n▢\r\nBake.'],
-  ])('removes %s', (_name, instructions) => {
-    expect(toSteps(instructions)).toEqual(['Mix.', 'Bake.']);
-  });
-
-  it('keeps amounts at the start of a step', () => {
-    expect(toSteps('2 eggs go in first.\n1.5 cups of milk go next.')).toEqual([
-      '2 eggs go in first.',
-      '1.5 cups of milk go next.',
-    ]);
   });
 });

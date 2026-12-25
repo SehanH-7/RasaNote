@@ -4,8 +4,8 @@
 |---|---|
 | 1. Foundation | Complete, merged into `develop` |
 | 2. Authentication and session | Complete, merged into `develop` |
-| 3. Recipe API, home, search and details | In progress: checkpoints 1 and 2 of 3 complete, checkpoint 2 waiting for review |
-| 4. Persistent favourites | Not started |
+| 3. Recipe API, home, search and details | Complete, checkpoint 3 waiting for review. Not tested on a phone yet |
+| 4. Persistent favourites | Next |
 | 5. Personal notes, photos and permissions | Not started |
 | 6. Tests, lint, documentation and final review | Not started |
 
@@ -95,15 +95,15 @@ SecureStore and session restore are only covered by tests that use mocks, not by
   on Android.
 
 ### Temporary items to remove
-- The placeholder text on Details (Phase 3, checkpoint 3) and Favourites (Phase 4).
+- The placeholder text on Favourites (Phase 4).
 
 ## Phase 3: Recipe discovery (started 25 December 2026)
 
 | Checkpoint | Status |
 |---|---|
 | 1. Recipe types, API service and tests | Complete, committed |
-| 2. Home: recipe cards, categories and search | Complete, waiting for review |
-| 3. Recipe details | Next |
+| 2. Home: recipe cards, categories and search | Complete, committed |
+| 3. Recipe details | Complete, waiting for review |
 
 ### Checkpoint 1 completed
 - The app's own recipe types in `src/features/recipes/types.ts`. Screens will not use TheMealDB's
@@ -142,7 +142,8 @@ SecureStore and session restore are only covered by tests that use mocks, not by
 - An ID that is not a number returns the text "Invalid ID" with a success status.
 - Instructions mark their steps in several ways ("step 1", "1.", "01.", "▢"). The app removes the
   markers so that it can number every recipe the same way.
-- Some recipes have headings such as "Notes" on their own line. These still count as steps.
+- Some recipes have headings such as "Notes" on their own line. Checkpoint 3 shows them without a
+  number.
 
 ### Checkpoint 2 completed
 - Home shows recipe cards with a photo, title and "Category · Origin". A missing origin or photo is
@@ -160,10 +161,6 @@ TheMealDB returns at most 25 search results and cannot search inside a category.
 chosen, the app loads that whole category and filters the titles on the device, so nothing is missed.
 With "All" chosen, TheMealDB does the search and the app says "First 25 recipes" when the limit is hit.
 
-### Cards until checkpoint 3
-Cards already open `/recipe/[id]` with only the recipe ID. That route still shows the Phase 1
-placeholder. Checkpoint 3 replaces the contents of that screen and does not need to change the cards.
-
 ### Checkpoint 2 check results
 
 | Check | Result |
@@ -179,7 +176,45 @@ placeholder. Checkpoint 3 replaces the contents of that screen and does not need
 The Jest tests cover the card text, filtering and messages. The screen itself was checked in the
 browser, because component tests need React Native Testing Library, which is not installed.
 
-### Remaining in Phase 3
-- Details loaded by recipe ID, with the photo, ingredients, measurements and instructions.
-- Loading, error with retry, and "not found" states on Details.
-- The favourite button on cards and Details comes in Phase 4.
+### Checkpoint 3 completed
+- Details receives only the recipe ID and loads the recipe itself.
+- It shows the photo, title, "Category · Origin", ingredients with measurements and numbered steps.
+- Loading, "Recipe not found", and error with "Try again" states.
+- Missing details leave no empty labels. A section with no content is hidden, and a missing photo
+  shows an icon.
+- Headings inside the instructions are shown in bold without a number.
+- No packages were added and the Home cards did not change.
+
+### How instructions are split
+TheMealDB sends the instructions as one block of text and does not mark headings. The rules are in
+`src/features/recipes/instructions.ts`:
+- Each line is one step, in the original order. Only step markers such as "step 1" or "▢" are removed,
+  and the app adds its own numbers.
+- A line counts as a heading if another line follows it, it has 60 characters or fewer, and it ends
+  with a colon, is one word, is in capitals or is in Title Case.
+
+Checked on 790 real recipes: 224 headings were found in 87 recipes, and no words were lost.
+
+Known limits:
+- A heading written like a sentence, such as "Almond filling", still gets a number.
+- A short instruction ending with a colon, such as "Stir in:", is shown as a heading.
+- A few recipes break one sentence over several lines, or list ingredients in the instructions. Each
+  line gets its own number.
+- Steps under "Notes" or "Pro Tips" continue the same numbering.
+
+### Checkpoint 3 check results
+
+| Check | Result |
+|---|---|
+| TypeScript | Passed |
+| ESLint | Passed |
+| Jest | 98 tests passed in 10 files, 17 more than checkpoint 2 |
+| Browser (headless Edge, real recipes) | Opening from a card, headings, numbering and back worked with no console errors |
+| Browser with faked replies | Loading, not found, offline, server error, retry and missing details worked |
+| Screen widths 320, 390 and 1280 | Nothing overflowed |
+| Android JavaScript bundle | Built successfully, but not run on a device |
+
+## Next: Phase 4, persistent favourites
+- Add and remove favourites from the recipe cards and Details.
+- List them in the Favourites tab and keep them after the app restarts.
+- Needs approval to install `@react-native-async-storage/async-storage`.

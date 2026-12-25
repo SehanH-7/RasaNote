@@ -19,12 +19,17 @@ export type Ingredient = {
   measure: string | null;
 };
 
+/** One line of the instructions. `number` is null for a heading such as "Notes". */
+export type InstructionLine = {
+  text: string;
+  number: number | null;
+};
+
 /** What the details screen needs. */
 export type Recipe = RecipeSummary & {
   /** The same ingredient can appear twice, so do not use the name as a list key. */
   ingredients: Ingredient[];
-  /** Instructions split into steps, without the original step numbers. */
-  steps: string[];
+  instructions: InstructionLine[];
 };
 
 export type RecipeCategory = {

@@ -1,5 +1,6 @@
 import { z, type ZodType } from 'zod';
 
+import { toInstructions } from './instructions';
 import type { Ingredient, Recipe, RecipeCategory, RecipeSummary } from './types';
 
 /**
@@ -71,17 +72,6 @@ function toIngredients(meal: Record<string, unknown>): Ingredient[] {
   return ingredients;
 }
 
-/**
- * Recipes mark their steps in different ways: "step 1", "1", "1. Mix" or "▢".
- * This removes the markers so the app can number every recipe the same way.
- */
-export function toSteps(instructions: string | null): string[] {
-  return (instructions ?? '')
-    .split(/\r?\n/)
-    .map((line) => line.trim().replace(/^(step\s*\d+[\s.:)-]*|\d+[.)](?!\d)\s*)/i, ''))
-    .filter((line) => /[a-z]/i.test(line));
-}
-
 const summarySchema = summaryFields.transform(toSummary);
 
 const recipeSchema = z
@@ -89,7 +79,7 @@ const recipeSchema = z
   .transform((meal): Recipe => ({
     ...toSummary(meal),
     ingredients: toIngredients(meal),
-    steps: toSteps(meal.strInstructions),
+    instructions: toInstructions(meal.strInstructions),
   }));
 
 const categorySchema = z
