@@ -14,7 +14,7 @@ IN3210 Mobile Applications Development assignment.
 | Browse recipes by category and search by name | Done |
 | Recipe details with ingredients and numbered steps | Done |
 | Favourites for each account, saved on the device | Done |
-| Personal notes and photos on favourites | Not started |
+| Personal notes and photos on favourites | Done, camera and gallery not yet tested on a phone |
 
 The app has been tested in a browser. Testing on a physical Android phone is still pending.
 
@@ -33,6 +33,9 @@ public DummyJSON test account.
 Things to know:
 - Registration is simulated. DummyJSON does not save new accounts, so they cannot log in.
 - In the browser, refreshing the page logs you out, because login tokens are kept only in memory.
+  Journal photos are lost too, because browsers have no app folder to save them in. Notes and
+  favourites stay.
+- Notes and photos are saved only on the device. RasaNote does not back them up or sync them.
 
 ## Checks
 
@@ -50,9 +53,9 @@ src/
     (auth)/       Login and Register
     (app)/        Signed-in area: Home and Favourites tabs, recipe details, profile
   components/     Shared UI, such as Button, Screen and StateView
-  features/       Code grouped by feature: auth, recipes, favourites
+  features/       Code grouped by feature: auth, recipes, favourites, journal
   hooks/          Shared hooks
-  services/       API access: TheMealDB and a small HTTP helper
+  services/       TheMealDB requests, a small HTTP helper and storage for each account
   store/          Redux store and typed hooks
   theme/          Colours, spacing and typography
 ```
@@ -65,7 +68,8 @@ src/
 | Login | Async thunks with [DummyJSON](https://dummyjson.com/) |
 | Forms and data checks | react-hook-form and Zod |
 | Login tokens | SecureStore on phones, memory only in the browser |
-| Favourites | AsyncStorage, with a separate key for each account |
+| Favourites and notes | AsyncStorage, with a separate key for each account |
+| Journal photos | ImagePicker for camera and gallery, FileSystem for the app's own copy |
 | Tests | Jest |
 
 Progress, known issues and the Android test list are in [docs/PROGRESS.md](docs/PROGRESS.md).

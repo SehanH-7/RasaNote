@@ -14,7 +14,7 @@ import { RecipePhoto } from './RecipePhoto';
 const STORAGE_INFO =
   Platform.OS === 'web'
     ? 'Browser preview: photos are lost when the page is refreshed.'
-    : 'Saved only on this phone. There is no online backup.';
+    : 'Saved on this phone. RasaNote does not back it up or sync it.';
 
 /** The user's own note and photo for a recipe. Only favourites can have them. */
 export function JournalSection({ recipeId }: { recipeId: string }) {
