@@ -4,7 +4,7 @@
 |---|---|
 | 1. Foundation | Complete, merged into `develop` |
 | 2. Authentication and session | Complete, merged into `develop` |
-| 3. Recipe API, home, search and details | In progress: checkpoint 1 of 3 complete, waiting for review |
+| 3. Recipe API, home, search and details | In progress: checkpoints 1 and 2 of 3 complete, checkpoint 2 waiting for review |
 | 4. Persistent favourites | Not started |
 | 5. Personal notes, photos and permissions | Not started |
 | 6. Tests, lint, documentation and final review | Not started |
@@ -95,15 +95,15 @@ SecureStore and session restore are only covered by tests that use mocks, not by
   on Android.
 
 ### Temporary items to remove
-- "Open sample recipe" on Home.
+- The placeholder text on Details (Phase 3, checkpoint 3) and Favourites (Phase 4).
 
 ## Phase 3: Recipe discovery (started 25 December 2026)
 
 | Checkpoint | Status |
 |---|---|
-| 1. Recipe types, API service and tests | Complete, waiting for review |
-| 2. Home: recipe cards, categories and search | Not started |
-| 3. Recipe details | Not started |
+| 1. Recipe types, API service and tests | Complete, committed |
+| 2. Home: recipe cards, categories and search | Complete, waiting for review |
+| 3. Recipe details | Next |
 
 ### Checkpoint 1 completed
 - The app's own recipe types in `src/features/recipes/types.ts`. Screens will not use TheMealDB's
@@ -144,9 +144,42 @@ SecureStore and session restore are only covered by tests that use mocks, not by
   markers so that it can number every recipe the same way.
 - Some recipes have headings such as "Notes" on their own line. These still count as steps.
 
+### Checkpoint 2 completed
+- Home shows recipe cards with a photo, title and "Category · Origin". A missing origin or photo is
+  handled.
+- Category row with "All" and the 14 TheMealDB categories.
+- Search by name. It waits 0.4 seconds after typing stops, so it does not send a request per letter.
+- Loading, empty and error states. "Try again" reloads the recipes, and the categories if they failed.
+- If only the categories fail, the recipes still show and the categories can be reloaded.
+- Two columns on phones and three on wider screens.
+- New shared parts: `SearchField`, `useDebouncedValue`, and a `scrollable` option on `Screen`.
+- "Open sample recipe" was removed. No packages were added.
+
+### How search and categories work together
+TheMealDB returns at most 25 search results and cannot search inside a category. With a category
+chosen, the app loads that whole category and filters the titles on the device, so nothing is missed.
+With "All" chosen, TheMealDB does the search and the app says "First 25 recipes" when the limit is hit.
+
+### Cards until checkpoint 3
+Cards already open `/recipe/[id]` with only the recipe ID. That route still shows the Phase 1
+placeholder. Checkpoint 3 replaces the contents of that screen and does not need to change the cards.
+
+### Checkpoint 2 check results
+
+| Check | Result |
+|---|---|
+| TypeScript | Passed |
+| ESLint | Passed |
+| Jest | 81 tests passed in 9 files, 14 of them new |
+| Browser (headless Edge, real TheMealDB) | Browsing, search, categories, card navigation, back and keyboard use worked with no console errors |
+| Browser with faked failures | Offline, server error, missing data and categories-only failure worked |
+| Screen widths 320, 390, 844 and 1280 | Nothing overflowed |
+| Android JavaScript bundle | Built successfully, but not run on a device |
+
+The Jest tests cover the card text, filtering and messages. The screen itself was checked in the
+browser, because component tests need React Native Testing Library, which is not installed.
+
 ### Remaining in Phase 3
-- Home: recipe cards with an image, title, category and origin, plus category browsing and search.
-- Details loaded by recipe ID, with ingredients, measurements and instructions.
-- Loading, empty and error states with retry on both screens.
-- Remove "Open sample recipe" from Home.
+- Details loaded by recipe ID, with the photo, ingredients, measurements and instructions.
+- Loading, error with retry, and "not found" states on Details.
 - The favourite button on cards and Details comes in Phase 4.

@@ -9,20 +9,27 @@ type ScreenProps = PropsWithChildren<{
   edges?: Edge[];
   /** Keeps inputs visible above the keyboard. For form screens without a header. */
   avoidKeyboard?: boolean;
+  /** Turn off when the content is a list that scrolls and sets its own padding. */
+  scrollable?: boolean;
 }>;
 
-/** Scrollable page with the app background, padding and a readable maximum width. */
+/** Page with the app background, padding and a readable maximum width. */
 export function Screen({
   children,
   edges = ['left', 'right'],
   avoidKeyboard = false,
+  scrollable = true,
 }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={edges}>
       <KeyboardAvoidingView behavior="padding" enabled={avoidKeyboard} style={styles.fill}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
+        {scrollable ? (
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
+        ) : (
+          children
+        )}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
