@@ -3,12 +3,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { ProfileButton } from '@/features/auth/components/ProfileButton';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 // The default bar (49) is too short for the icon and label, which cuts the label off.
 const TAB_BAR_HEIGHT = 60;
 
 export default function TabsLayout() {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (

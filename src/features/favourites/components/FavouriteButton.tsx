@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon';
 import { selectEntry, selectJournalStatus } from '@/features/journal/journalSlice';
 import type { RecipeSummary } from '@/features/recipes/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { colors, MIN_TOUCH_TARGET } from '@/theme';
+import { createThemedStyles, MIN_TOUCH_TARGET, useTheme } from '@/theme';
 
 import { addFavourite, removeFavourite, selectIsFavourite } from '../favouritesSlice';
 
@@ -18,6 +18,8 @@ const CIRCLE_SIZE = 36;
  * recipe's note and photo, so it asks first when there are any.
  */
 export function FavouriteButton({ recipe }: { recipe: RecipeSummary }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector((state) => selectIsFavourite(state, recipe.id));
   const entry = useAppSelector((state) => selectEntry(state, recipe.id));
@@ -63,7 +65,7 @@ export function FavouriteButton({ recipe }: { recipe: RecipeSummary }) {
       >
         {/* Feather has no filled heart, so the circle is filled instead. */}
         <View style={[styles.circle, isFavourite && styles.selected]}>
-          <Icon name="heart" size={20} color={isFavourite ? colors.surface : colors.primary} />
+          <Icon name="heart" size={20} color={isFavourite ? colors.onAccent : colors.primary} />
         </View>
       </Pressable>
       {isConfirming ? (
@@ -91,23 +93,25 @@ export function FavouriteButton({ recipe }: { recipe: RecipeSummary }) {
   );
 }
 
-const styles = StyleSheet.create({
-  touchArea: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: 0.6 },
-  circle: {
-    width: CIRCLE_SIZE,
-    height: CIRCLE_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: CIRCLE_SIZE / 2,
-    backgroundColor: colors.surface,
-  },
-  selected: { borderColor: colors.accent, backgroundColor: colors.accent },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    touchArea: {
+      width: MIN_TOUCH_TARGET,
+      height: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pressed: { opacity: 0.6 },
+    circle: {
+      width: CIRCLE_SIZE,
+      height: CIRCLE_SIZE,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: CIRCLE_SIZE / 2,
+      backgroundColor: colors.surface,
+    },
+    selected: { borderColor: colors.accent, backgroundColor: colors.accent },
+  }),
+);

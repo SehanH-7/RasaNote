@@ -7,7 +7,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Notice } from '@/components/Notice';
 import { TextField } from '@/components/TextField';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 import { saveNote, selectEntry } from '../journalSlice';
 
@@ -15,6 +15,7 @@ const MAX_LENGTH = 1000;
 
 /** Shows the note, or a text field while it is being written. */
 export function RecipeNote({ recipeId }: { recipeId: string }) {
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const savedNote = useAppSelector((state) => selectEntry(state, recipeId)?.noteText ?? '');
   /** The text being written, or null when the note is not being edited. */
@@ -119,15 +120,17 @@ export function RecipeNote({ recipeId }: { recipeId: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  input: { minHeight: 120, textAlignVertical: 'top' },
-  note: {
-    padding: spacing.md,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.accent,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-  },
-  actions: { flexDirection: 'row', gap: spacing.md },
-  action: { flex: 1 },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    input: { minHeight: 120, textAlignVertical: 'top' },
+    note: {
+      padding: spacing.md,
+      borderLeftWidth: 4,
+      borderLeftColor: colors.accent,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surface,
+    },
+    actions: { flexDirection: 'row', gap: spacing.md },
+    action: { flex: 1 },
+  }),
+);

@@ -4,6 +4,7 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
+import { ThemePicker } from '@/features/appearance/components/ThemePicker';
 import { logout } from '@/features/auth/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 
@@ -33,6 +34,7 @@ export default function ProfileScreen() {
       <AppText variant="title">{`${user.firstName} ${user.lastName}`}</AppText>
       <AppText color="textMuted">{`Username: ${user.username}`}</AppText>
       <AppText color="textMuted">{`Email: ${user.email}`}</AppText>
+      <ThemePicker />
       {failed ? <Notice type="error">Could not log out. Please try again.</Notice> : null}
       <Button label="Log out" variant="secondary" loading={isLoggingOut} onPress={onLogout} />
     </Screen>

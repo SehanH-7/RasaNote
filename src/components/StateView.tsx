@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -13,6 +13,8 @@ type StateViewProps =
 
 /** One consistent look for the loading, empty and error states of every screen. */
 export function StateView(props: StateViewProps) {
+  const { colors } = useTheme();
+
   if (props.type === 'loading') {
     const message = props.message ?? 'Loading…';
     return (

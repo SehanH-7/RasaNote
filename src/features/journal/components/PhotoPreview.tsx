@@ -5,10 +5,12 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing, useTheme } from '@/theme';
 
 /** Photo that opens in full when tapped. `uri` is null when the file is missing. */
 export function PhotoPreview({ uri }: { uri: string | null }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -57,21 +59,23 @@ export function PhotoPreview({ uri }: { uri: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
-  photo: {
-    width: '100%',
-    aspectRatio: 4 / 3,
-    borderRadius: radius.md,
-    backgroundColor: colors.border,
-  },
-  missing: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-  },
-  centered: { textAlign: 'center' },
-  pressed: { opacity: 0.8 },
-  viewer: { flex: 1, padding: spacing.md, gap: spacing.md },
-  fullPhoto: { flex: 1, width: '100%' },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    photo: {
+      width: '100%',
+      aspectRatio: 4 / 3,
+      borderRadius: radius.md,
+      backgroundColor: colors.border,
+    },
+    missing: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      padding: spacing.md,
+    },
+    centered: { textAlign: 'center' },
+    pressed: { opacity: 0.8 },
+    viewer: { flex: 1, padding: spacing.md, gap: spacing.md },
+    fullPhoto: { flex: 1, width: '100%' },
+  }),
+);

@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
-import { colors, MIN_TOUCH_TARGET, radius, spacing, type ColorName } from '@/theme';
+import { MIN_TOUCH_TARGET, radius, spacing, useTheme, type ColorName } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -30,6 +30,7 @@ export function Button({
   loading = false,
   disabled = false,
 }: ButtonProps) {
+  const { colors } = useTheme();
   const isDisabled = disabled || loading;
   const { background, border, text } = variantColors[variant];
 

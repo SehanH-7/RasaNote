@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
 import { JournalSection } from '@/features/journal/components/JournalSection';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 import { getRecipeSubtitle } from '../recipeBrowsing';
 import type { Recipe } from '../types';
@@ -11,6 +11,7 @@ import { RecipeImage } from './RecipeImage';
 
 /** Sections without any content are left out completely. */
 export function RecipeDetails({ recipe }: { recipe: Recipe }) {
+  const styles = useStyles();
   const { title, imageUrl, ingredients, instructions } = recipe;
   const subtitle = getRecipeSubtitle(recipe);
 
@@ -72,22 +73,24 @@ export function RecipeDetails({ recipe }: { recipe: Recipe }) {
   );
 }
 
-const styles = StyleSheet.create({
-  photo: { overflow: 'hidden', borderRadius: radius.md },
-  favourite: { position: 'absolute', top: spacing.xs, right: spacing.xs },
-  titles: { gap: spacing.xs },
-  section: { gap: spacing.md, marginTop: spacing.sm },
-  ingredients: {
-    paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  ingredient: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm },
-  divider: { borderTopWidth: 1, borderTopColor: colors.border },
-  fill: { flex: 1 },
-  measure: { flex: 1, textAlign: 'right' },
-  step: { flexDirection: 'row', gap: spacing.sm },
-  number: { minWidth: spacing.lg },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    photo: { overflow: 'hidden', borderRadius: radius.md },
+    favourite: { position: 'absolute', top: spacing.xs, right: spacing.xs },
+    titles: { gap: spacing.xs },
+    section: { gap: spacing.md, marginTop: spacing.sm },
+    ingredients: {
+      paddingHorizontal: spacing.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+    ingredient: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm },
+    divider: { borderTopWidth: 1, borderTopColor: colors.border },
+    fill: { flex: 1 },
+    measure: { flex: 1, textAlign: 'right' },
+    step: { flexDirection: 'row', gap: spacing.sm },
+    number: { minWidth: spacing.lg },
+  }),
+);

@@ -48,6 +48,3 @@ export const darkColors: ThemeColors = {
 
   overlay: 'rgba(0, 0, 0, 0.65)',
 };
-
-/** Light only. Screens still use this until they are moved to the themed colours. */
-export const colors = lightColors;

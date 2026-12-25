@@ -1,6 +1,6 @@
 import { Modal, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 import { Button, type ButtonVariant } from './Button';
@@ -29,6 +29,8 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const styles = useStyles();
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.overlay}>
@@ -43,20 +45,22 @@ export function ConfirmDialog({
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
-    backgroundColor: colors.overlay,
-  },
-  dialog: {
-    width: '100%',
-    maxWidth: 400,
-    padding: spacing.lg,
-    gap: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.lg,
+      backgroundColor: colors.overlay,
+    },
+    dialog: {
+      width: '100%',
+      maxWidth: 400,
+      padding: spacing.lg,
+      gap: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+  }),
+);

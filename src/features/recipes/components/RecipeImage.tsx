@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { colors } from '@/theme';
+import { createThemedStyles, useTheme } from '@/theme';
 
 type RecipeImageProps = {
   url: string | null;
@@ -12,6 +12,8 @@ type RecipeImageProps = {
 
 /** Recipe photo. Shows an icon when there is no photo or it cannot be loaded. */
 export function RecipeImage({ url, aspectRatio = 1 }: RecipeImageProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   if (!url || url === failedUrl) {
@@ -33,7 +35,9 @@ export function RecipeImage({ url, aspectRatio = 1 }: RecipeImageProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  image: { width: '100%', backgroundColor: colors.border },
-  placeholder: { alignItems: 'center', justifyContent: 'center' },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    image: { width: '100%', backgroundColor: colors.border },
+    placeholder: { alignItems: 'center', justifyContent: 'center' },
+  }),
+);

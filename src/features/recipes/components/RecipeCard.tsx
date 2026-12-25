@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 import { getRecipeSubtitle } from '../recipeBrowsing';
 import type { RecipeSummary } from '../types';
@@ -12,6 +12,7 @@ import { RecipeImage } from './RecipeImage';
 
 /** Opens Details with only the recipe ID. `memo` stops every card redrawing while typing. */
 export const RecipeCard = memo(function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
+  const styles = useStyles();
   const subtitle = getRecipeSubtitle(recipe);
 
   return (
@@ -43,17 +44,19 @@ export const RecipeCard = memo(function RecipeCard({ recipe }: { recipe: RecipeS
   );
 });
 
-const styles = StyleSheet.create({
-  card: {
-    flex: 1,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  link: { flex: 1 },
-  pressed: { opacity: 0.8 },
-  favourite: { position: 'absolute', top: 0, right: 0 },
-  text: { padding: spacing.sm, gap: spacing.xs },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    card: {
+      flex: 1,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+    link: { flex: 1 },
+    pressed: { opacity: 0.8 },
+    favourite: { position: 'absolute', top: 0, right: 0 },
+    text: { padding: spacing.sm, gap: spacing.xs },
+  }),
+);
