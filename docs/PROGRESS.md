@@ -6,8 +6,9 @@
 | 2. Authentication and session | Complete, merged into `develop` |
 | 3. Recipe API, home, search and details | Complete, merged into `develop`. Not tested on a phone yet |
 | 4. Persistent favourites | Complete, merged into `develop`. Not tested on a phone yet |
-| 5. Personal notes, photos and permissions | Complete on `feature/notes-photos`, waiting for review. Not tested on a phone yet |
-| 6. Tests, lint, documentation and final review | Next |
+| 5. Personal notes, photos and permissions | Complete, merged into `develop`. Not tested on a phone yet |
+| 6. Dark mode bonus and unsaved note warning | Complete on `feature/dark-mode`, waiting for review. Not tested on a phone yet |
+| 7. Submission documents and final review | Next |
 
 ## Phase 1: Foundation (25 December 2026)
 
@@ -98,6 +99,14 @@ SecureStore and session restore are only covered by tests that use mocks, not by
 18. Check that the keyboard does not cover the note field.
 19. Turn on "Don't keep activities" in the developer options and take a photo. The app should not
     crash. The photo may be lost (see the known limits of Phase 5).
+20. Choose Dark on the Profile screen. Check every screen, the status bar, the keyboard and the
+    phone's navigation buttons.
+21. Fully close the app and reopen it. It should still be dark, also on Login after logging out.
+22. Choose System and change the phone's own dark mode setting. The app should follow it.
+23. Set the phone to dark and choose Light in the app, then the other way round. The app's choice
+    should win.
+24. Type a note without saving and leave with the header arrow, Android's back button and the back
+    swipe. The app should ask each time. "Keep editing" should keep the text.
 
 ### Open issues
 - **Deadline:** the brief says 13 December 2026. The lecturer has been told about the laptop problem.
@@ -334,7 +343,7 @@ The microphone permission that ImagePicker normally adds is turned off in `app.j
 
 ### Known limits
 - Details needs internet to load the recipe, so notes cannot be read offline.
-- Leaving Details while writing a note loses the unsaved text.
+- Leaving Details while writing a note lost the unsaved text. Fixed in Phase 6.
 - Android can close the app while the camera is open if memory is low. That photo is then lost and
   must be taken again. ImagePicker's `getPendingResultAsync` could recover it later.
 - If the app is closed in the middle of saving, an unused photo file can stay in the app's folder.
@@ -357,7 +366,74 @@ The microphone permission that ImagePicker normally adds is turned off in `app.j
 and restarts. In the browser, "Take photo" opens a file window, permission is always granted and
 photos are kept in memory, so these results do not prove that they work on a phone.
 
-## Still needed for Phase 6
+## Phase 6: Dark mode bonus and unsaved notes (26 December 2026)
+
+The brief offers up to 5 bonus marks for **one** extra feature. The one chosen is "A dark mode toggle
+that is remembered after restart."
+
+| Checkpoint | Status |
+|---|---|
+| 1. Light and dark colours, saved preference and tests | Complete |
+| 2. Theme on every screen, and the picker on Profile | Complete |
+| 3. Warning before leaving with an unsaved note | Complete |
+| 4. Full check of both themes and documentation | Complete |
+
+### How the theme works
+- The user chooses System, Light or Dark under "Appearance" on the Profile screen. System is the
+  default and follows the phone.
+- `src/theme/colors.ts` has one list of colours for each theme. The light colours did not change.
+- Components read the colours with `useTheme` or `createThemedStyles`, so they redraw when the theme
+  changes.
+- The choice is in Redux and is saved in AsyncStorage under `rasanote.theme`. It belongs to the phone,
+  not to an account, so Login uses it too.
+- `app.json` now has `"userInterfaceStyle": "automatic"`. With the old value, `light`, the app could not
+  see the phone's dark mode.
+- No packages were added.
+
+### How problems are handled
+
+| Problem | Result |
+|---|---|
+| Nothing saved, or a damaged value | Follows the phone |
+| The choice cannot be read | The app still opens and follows the phone |
+| The choice cannot be saved | The theme changes, and a message says it will reset when the app closes |
+
+### Unsaved notes
+- Leaving Details with a changed note asks "Discard your changes?", with "Discard" and "Keep editing".
+- It does not ask if nothing changed or only spaces were added.
+- It uses Expo Router's `usePreventRemove`. In the browser, refreshing the page also asks.
+
+### Problems fixed
+- In dark mode, the browser's keyboard focus outline was black and could not be seen.
+
+### Known limits
+- Removing the heart while writing a note, or closing the whole app, still loses the unsaved text.
+- The launch screen has no dark version, so it may look light for a moment.
+- Expo recommends the `expo-system-ui` package for `userInterfaceStyle` in Android builds. It is not
+  installed. Expo's Android template already follows the phone, so System should work. Check this if
+  you build an APK.
+- Not done on purpose: offline recipes, and recovering a photo if Android closes the app while the
+  camera is open. See the known limits of Phase 5.
+
+### Final check results
+
+| Check | Result |
+|---|---|
+| TypeScript | Passed |
+| ESLint | Passed |
+| Jest | 203 tests passed in 20 files, 48 of them new |
+| `expo-doctor` | 20 of 20 checks passed |
+| Browser: themes (headless Edge) | System, Light and Dark, live changes, refresh, logout and a second account worked with no console errors |
+| Browser: contrast in both themes | All text at least 4.5:1 and icons at least 3:1 on the screens checked |
+| Browser: unsaved notes | Header arrow, browser back, refresh, failed save, discard and keep editing worked |
+| Browser: Phase 5 tests repeated in dark mode | Favourites, notes, photos and separate accounts still worked |
+| Screen widths 320 and 1280 | Nothing overflowed |
+| Android JavaScript bundle | Built successfully, but not run on a device |
+
+**Physical Android testing is still pending** for the theme and the unsaved note warning, and for the
+camera, gallery, permissions and photo files.
+
+## Still needed for submission
 - README: screenshots, the state-management choice and at least three key decisions. The brief asks
   for the key decisions in my own words.
 - `AI_USAGE.md` and the demo video.
