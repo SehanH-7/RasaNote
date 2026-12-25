@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 
 import { loadFavourites } from '@/features/favourites/favouritesSlice';
+import { loadJournal } from '@/features/journal/journalSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { colors } from '@/theme';
 
@@ -19,6 +20,7 @@ export default function AppLayout() {
   useEffect(() => {
     if (userId !== undefined) {
       dispatch(loadFavourites(userId));
+      dispatch(loadJournal(userId));
     }
   }, [dispatch, userId]);
 
