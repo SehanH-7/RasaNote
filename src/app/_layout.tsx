@@ -1,10 +1,10 @@
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Provider } from 'react-redux';
 
 import { Screen } from '@/components/Screen';
 import { StateView } from '@/components/StateView';
+import { AppearanceProvider } from '@/features/appearance/components/AppearanceProvider';
 import { restoreSession } from '@/features/auth/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { store } from '@/store/store';
@@ -12,8 +12,9 @@ import { store } from '@/store/store';
 export default function RootLayout() {
   return (
     <Provider store={store}>
-      <StatusBar style="dark" />
-      <RootNavigator />
+      <AppearanceProvider>
+        <RootNavigator />
+      </AppearanceProvider>
     </Provider>
   );
 }

@@ -2,7 +2,7 @@ import type { PropsWithChildren } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { colors, MAX_CONTENT_WIDTH, spacing } from '@/theme';
+import { createThemedStyles, MAX_CONTENT_WIDTH, spacing } from '@/theme';
 
 type ScreenProps = PropsWithChildren<{
   /** Sides that need space for a notch or system bar. Headers and tab bars add their own. */
@@ -23,6 +23,8 @@ export function Screen({
   headerHeight = 0,
   scrollable = true,
 }: ScreenProps) {
+  const styles = useStyles();
+
   return (
     <SafeAreaView style={styles.safeArea} edges={edges}>
       <KeyboardAvoidingView
@@ -43,15 +45,17 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.background },
-  fill: { flex: 1 },
-  content: {
-    flexGrow: 1,
-    width: '100%',
-    maxWidth: MAX_CONTENT_WIDTH,
-    alignSelf: 'center',
-    padding: spacing.md,
-    gap: spacing.md,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    safeArea: { flex: 1, backgroundColor: colors.background },
+    fill: { flex: 1 },
+    content: {
+      flexGrow: 1,
+      width: '100%',
+      maxWidth: MAX_CONTENT_WIDTH,
+      alignSelf: 'center',
+      padding: spacing.md,
+      gap: spacing.md,
+    },
+  }),
+);

@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { colors, MIN_TOUCH_TARGET, radius, spacing, typography } from '@/theme';
+import {
+  createThemedStyles,
+  MIN_TOUCH_TARGET,
+  radius,
+  spacing,
+  typography,
+  useTheme,
+} from '@/theme';
 
 import { Icon } from './Icon';
 
@@ -14,6 +21,8 @@ type SearchFieldProps = {
 
 /** Search box with a button to clear it. */
 export function SearchField({ label, value, onChangeText }: SearchFieldProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
 
   return (
@@ -47,41 +56,43 @@ export function SearchField({ label, value, onChangeText }: SearchFieldProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  box: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-  },
-  focused: {
-    borderColor: colors.primary,
-    outlineColor: colors.primary,
-    outlineStyle: 'solid',
-    outlineWidth: 1,
-  },
-  input: {
-    ...typography.body,
-    flex: 1,
-    // Lets the box shrink on narrow screens in the browser.
-    minWidth: 0,
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
-    color: colors.text,
-    // The browser would outline only the text area. The whole box shows focus instead.
-    // Browsers ignore the width unless a style is set too.
-    outlineStyle: 'solid',
-    outlineWidth: 0,
-  },
-  clear: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: 0.6 },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    box: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingLeft: spacing.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surface,
+    },
+    focused: {
+      borderColor: colors.primary,
+      outlineColor: colors.primary,
+      outlineStyle: 'solid',
+      outlineWidth: 1,
+    },
+    input: {
+      ...typography.body,
+      flex: 1,
+      // Lets the box shrink on narrow screens in the browser.
+      minWidth: 0,
+      minHeight: MIN_TOUCH_TARGET,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.sm,
+      color: colors.text,
+      // The browser would outline only the text area. The whole box shows focus instead.
+      // Browsers ignore the width unless a style is set too.
+      outlineStyle: 'solid',
+      outlineWidth: 0,
+    },
+    clear: {
+      width: MIN_TOUCH_TARGET,
+      height: MIN_TOUCH_TARGET,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pressed: { opacity: 0.6 },
+  }),
+);

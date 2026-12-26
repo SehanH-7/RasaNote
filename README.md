@@ -15,6 +15,7 @@ IN3210 Mobile Applications Development assignment.
 | Recipe details with ingredients and numbered steps | Done |
 | Favourites for each account, saved on the device | Done |
 | Personal notes and photos on favourites | Done, camera and gallery not yet tested on a phone |
+| Bonus: dark mode that is remembered after a restart | Done, not yet tested on a phone |
 
 The app has been tested in a browser. Testing on a physical Android phone is still pending.
 
@@ -37,6 +38,12 @@ Things to know:
   favourites stay.
 - Notes and photos are saved only on the device. RasaNote does not back them up or sync them.
 
+## Dark mode
+
+Open your profile from the name at the top of Home and choose **System**, **Light** or **Dark** under
+Appearance. System follows the phone. The choice is saved on the device and also applies to the Login
+screen.
+
 ## Checks
 
 ```powershell
@@ -53,11 +60,11 @@ src/
     (auth)/       Login and Register
     (app)/        Signed-in area: Home and Favourites tabs, recipe details, profile
   components/     Shared UI, such as Button, Screen and StateView
-  features/       Code grouped by feature: auth, recipes, favourites, journal
+  features/       Code grouped by feature: auth, recipes, favourites, journal, appearance
   hooks/          Shared hooks
   services/       TheMealDB requests, a small HTTP helper and storage for each account
   store/          Redux store and typed hooks
-  theme/          Colours, spacing and typography
+  theme/          Light and dark colours, spacing and typography
 ```
 
 | Part | Technology |
@@ -69,6 +76,7 @@ src/
 | Forms and data checks | react-hook-form and Zod |
 | Login tokens | SecureStore on phones, memory only in the browser |
 | Favourites and notes | AsyncStorage, with a separate key for each account |
+| Theme choice | Redux Toolkit, saved with AsyncStorage for the whole device |
 | Journal photos | ImagePicker for camera and gallery, FileSystem for the app's own copy |
 | Tests | Jest |
 

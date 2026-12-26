@@ -1,6 +1,6 @@
 import { Text, type TextProps } from 'react-native';
 
-import { colors, typography, type ColorName, type TypographyVariant } from '@/theme';
+import { typography, useTheme, type ColorName, type TypographyVariant } from '@/theme';
 
 type AppTextProps = TextProps & {
   variant?: TypographyVariant;
@@ -9,6 +9,7 @@ type AppTextProps = TextProps & {
 
 /** Text that always uses the theme's fonts and colours. */
 export function AppText({ variant = 'body', color = 'text', style, ...props }: AppTextProps) {
+  const { colors } = useTheme();
   const isHeading = variant === 'title' || variant === 'heading';
 
   return (

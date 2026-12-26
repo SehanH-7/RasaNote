@@ -1,6 +1,6 @@
 import { Modal, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 import { Button, type ButtonVariant } from './Button';
@@ -12,6 +12,7 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   /** Red unless set, because most confirmations delete something. */
   confirmVariant?: ButtonVariant;
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -26,9 +27,12 @@ export function ConfirmDialog({
   message,
   confirmLabel,
   confirmVariant = 'danger',
+  cancelLabel = 'Cancel',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const styles = useStyles();
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.overlay}>
@@ -36,27 +40,29 @@ export function ConfirmDialog({
           <AppText variant="heading">{title}</AppText>
           <AppText>{message}</AppText>
           <Button label={confirmLabel} variant={confirmVariant} onPress={onConfirm} />
-          <Button label="Cancel" variant="secondary" onPress={onCancel} />
+          <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
         </View>
       </View>
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
-    backgroundColor: colors.overlay,
-  },
-  dialog: {
-    width: '100%',
-    maxWidth: 400,
-    padding: spacing.lg,
-    gap: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.lg,
+      backgroundColor: colors.overlay,
+    },
+    dialog: {
+      width: '100%',
+      maxWidth: 400,
+      padding: spacing.lg,
+      gap: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+  }),
+);

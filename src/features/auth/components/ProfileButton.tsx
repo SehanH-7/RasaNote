@@ -4,10 +4,11 @@ import { Pressable, StyleSheet } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { useAppSelector } from '@/store/hooks';
-import { colors, MIN_TOUCH_TARGET, spacing } from '@/theme';
+import { MIN_TOUCH_TARGET, spacing, useTheme } from '@/theme';
 
 /** Shows the user's name in the header and opens their profile. */
 export function ProfileButton() {
+  const { colors } = useTheme();
   const user = useAppSelector((state) => state.auth.user);
 
   if (!user) {

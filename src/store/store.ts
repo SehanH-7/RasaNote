@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 
+import { appearanceReducer } from '@/features/appearance/appearanceSlice';
 import { authReducer } from '@/features/auth/authSlice';
 import { favouritesReducer } from '@/features/favourites/favouritesSlice';
 import { journalReducer } from '@/features/journal/journalSlice';
@@ -9,6 +10,7 @@ import { recipesApi } from '@/services/recipesApi';
 export function createStore() {
   return configureStore({
     reducer: {
+      appearance: appearanceReducer,
       auth: authReducer,
       favourites: favouritesReducer,
       journal: journalReducer,
