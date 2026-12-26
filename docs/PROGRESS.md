@@ -439,8 +439,8 @@ camera, gallery, permissions and photo files.
 
 | Checkpoint | Status |
 |---|---|
-| 1. README | Done, except "Key decisions", which I must write in my own words |
-| 2. `AI_USAGE.md` | Waiting for my own details |
+| 1. README | Done, including three key decisions |
+| 2. `AI_USAGE.md` | Done. See [AI_USAGE.md](../AI_USAGE.md) |
 | 3. Demo video | Script ready in [DEMO_SCRIPT.md](DEMO_SCRIPT.md). Not recorded |
 | 4. Final verification | Done, except the phone tests |
 
@@ -457,8 +457,6 @@ camera, gallery, permissions and photo files.
 | Physical Android phone | **Pending** |
 
 ## Still needed for submission
-- "Key decisions" in the README: at least three, in my own words.
-- `AI_USAGE.md`: what I used AI for, and at least one case where I corrected or changed its output.
 - The Android checks listed above.
 - The demo video, 3 minutes or less.
 - Merge the final work into `main`. It is the branch GitHub shows first, and it still has only the

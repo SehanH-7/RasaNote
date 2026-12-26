@@ -132,6 +132,36 @@ The app uses **Redux Toolkit**, with two ways to handle asynchronous work.
 Login tokens are never kept in Redux. Text being typed and open dialogs stay in the component that
 uses them.
 
+## Key decisions
+
+### 1. RTK Query for recipes, thunks for work with several steps
+
+I chose RTK Query to fetch and cache recipes, and async thunks for the multi-step work in login and local
+storage. Recipes are only read from TheMealDB, so RTK Query can handle the caching, loading and error
+states. Login is different: it calls DummyJSON and then saves the tokens. Saving a photo also has steps
+that must happen in the right order, and a thunk lets me write them one after another.
+
+Code: `src/services/recipesApi.ts`, `src/features/auth/authSlice.ts` and
+`src/features/journal/journalSlice.ts`.
+
+### 2. Separate favourites, notes and photos for each account
+
+I chose to save this data for each account, so that people who share a device do not see each other's
+favourites, notes or photos in the app. Each account has its own storage keys, such as
+`rasanote.favourites.1`, and its own photo folder. Logging out clears the data from the screen but keeps
+it on the device, so it is there when the same user logs in again.
+
+Code: `src/services/accountStorage.ts` and `src/features/journal/photoStorage.ts`.
+
+### 3. Photos are copied into the app's own folder
+
+I chose to copy each photo into storage that belongs to the app. The camera and gallery picker returns a
+temporary path, which may stop working later. Having a separate copy also means that deleting a photo in
+RasaNote does not delete the original from the gallery. When a photo is changed, the app copies the new
+one and saves its name before it deletes the old copy, so a failed save does not lose the old photo.
+
+Code: `src/features/journal/photoStorage.ts` and `savePhoto` in `src/features/journal/journalSlice.ts`.
+
 ## Testing
 
 | Type | What was checked | Status |
@@ -148,3 +178,8 @@ npm.cmd test
 npm.cmd run typecheck
 npm.cmd run lint
 ```
+
+## AI usage
+
+I used ChatGPT and Claude Code for this assignment. [AI_USAGE.md](AI_USAGE.md) explains how, with an example
+of output that I corrected.

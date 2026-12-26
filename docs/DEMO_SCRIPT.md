@@ -53,7 +53,7 @@ Line numbers may move if the code changes, so check them before recording.
 | 1:26 | `src/services/recipesApi.ts`, `recipesApi`, lines 23 to 48 | "Recipe requests use RTK Query, which gives me caching, loading and error states. Zod checks every reply." |
 | 1:37 | `src/features/auth/authSlice.ts`, `login`, lines 31 to 45 | "Login uses a Redux Toolkit thunk because it has two steps: call DummyJSON, then save the tokens." |
 | 1:46 | `src/features/auth/tokenStorage.ts`, `saveSession`, line 11 | "Tokens go into SecureStore, which is encrypted." |
-| 1:51 | `src/services/accountStorage.ts`, `createAccountList`, lines 8 to 22 | "Favourites and notes use AsyncStorage, with a separate key for each account." |
+| 1:51 | `src/services/accountStorage.ts`, `createAccountList`, lines 8 to 22 | "Favourites and notes use AsyncStorage, with a separate key for each account, so people sharing a phone don't see each other's." |
 | 1:59 | `src/features/journal/photoPicker.ts`, `pickPhoto`, lines 18 to 24 | "Now my twist. This function asks for camera permission. If it's refused, the app explains why, and the gallery still works." |
 | 2:10 | `src/features/journal/journalSlice.ts`, `savePhoto`, lines 82 to 101 | "The picker only gives a temporary file. So this thunk copies the photo, saves its name, and only then deletes the old one. If a step fails, the old photo is still there." |
 | 2:25 | `src/features/journal/photoStorage.ts`, `savePhoto`, lines 13 to 27 | "The copy goes into the app's own folder for that account. The original in the gallery is never changed." |
