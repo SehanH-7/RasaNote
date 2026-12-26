@@ -7,8 +7,8 @@
 | 3. Recipe API, home, search and details | Complete, merged into `develop`. Not tested on a phone yet |
 | 4. Persistent favourites | Complete, merged into `develop`. Not tested on a phone yet |
 | 5. Personal notes, photos and permissions | Complete, merged into `develop`. Not tested on a phone yet |
-| 6. Dark mode bonus and unsaved note warning | Complete on `feature/dark-mode`, waiting for review. Not tested on a phone yet |
-| 7. Submission documents and final review | Next |
+| 6. Dark mode bonus and unsaved note warning | Complete, merged into `develop`. Not tested on a phone yet |
+| 7. Submission documents and final review | In progress on `docs/submission-preparation` |
 
 ## Phase 1: Foundation (25 December 2026)
 
@@ -78,6 +78,8 @@ SecureStore and session restore are only covered by tests that use mocks, not by
 - An old login error was still visible after registering.
 
 ### Android checks still to do
+In Expo Go, camera permission and "Open settings" (checks 11 to 13) belong to Expo Go, not to RasaNote.
+
 1. Log in, fully close the app and reopen it. Home should open without logging in.
 2. Log out, fully close the app and reopen it. Login should open.
 3. Log in, turn on airplane mode and reopen the app. You should still be signed in.
@@ -433,7 +435,29 @@ that is remembered after restart."
 **Physical Android testing is still pending** for the theme and the unsaved note warning, and for the
 camera, gallery, permissions and photo files.
 
+## Phase 7: Submission preparation (26 December 2026)
+
+| Checkpoint | Status |
+|---|---|
+| 1. README | Done, including three key decisions |
+| 2. `AI_USAGE.md` | Done. See [AI_USAGE.md](../AI_USAGE.md) |
+| 3. Demo video | Script ready in [DEMO_SCRIPT.md](DEMO_SCRIPT.md). Not recorded |
+| 4. Final verification | Done, except the phone tests |
+
+### Final check results
+
+| Check | Result |
+|---|---|
+| Fresh copy, following the README | `npm install` step (run as `npm ci`), typecheck, lint and tests passed |
+| TypeScript and ESLint | Passed |
+| Jest | 203 tests passed in 20 files |
+| `expo-doctor` | 20 of 20 checks passed |
+| Secrets in the tracked files | None found. The only login details are DummyJSON's public demo account |
+| Generated files in Git | None found |
+| Physical Android phone | **Pending** |
+
 ## Still needed for submission
-- README: screenshots, the state-management choice and at least three key decisions. The brief asks
-  for the key decisions in my own words.
-- `AI_USAGE.md` and the demo video.
+- The Android checks listed above.
+- The demo video, 3 minutes or less.
+- Merge the final work into `main`. It is the branch GitHub shows first, and it still has only the
+  blank Expo template.
